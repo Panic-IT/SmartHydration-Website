@@ -33,7 +33,7 @@ for (const f of files) {
       .replace('data-root="/"', `data-root="${root}" data-index="index.html"`);
     writeFileSync(file, html);
   } else if (f.endsWith('.css')) {
-    writeFileSync(file, readFileSync(file, 'utf8').replace(/url\((["']?)\/_astro\//g, 'url($1./'));
+    writeFileSync(file, readFileSync(file, 'utf8').replace(/url\((["']?)\/assets\//g, 'url($1./'));
   }
 }
 console.log(`Preview ready in ${out}/`);
