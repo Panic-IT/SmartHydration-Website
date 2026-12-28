@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Smarter, for everyone" description="The founder's manifesto of The Smart Hydration Company.">
+  <article class="wrap grid">
+    <h1 class="display">smarter, for everyone</h1>
+    <div class="text">
+      <p class="first">I started this company because of one observation: Moroccans had very little choice about what they drink, and almost none of it was built for them.</p>
+      <p>I had seen what happens when that changes. Years ago I launched Morocco's first iced tea and watched people adopt it faster than anyone predicted. The lesson was not that Moroccans wanted iced tea; it was that they had been waiting for someone to make something for them, properly, here. When it arrived, they did not need convincing.</p>
+      <p>That is the idea behind The Smart Hydration Company.</p>
+      <p>We make drinks for real life in Morocco. Each is better for you than the default it replaces: less sugar, real function, a benefit you can feel.</p>
+      <p>We price them with purpose. You pay for quality, identity, and the consideration that went into making it fit your life. You do not pay for the mountain on the label or the port the bottle came through. Good water should cost what water costs. A functional drink that works should cost what it is worth, and less than the import.</p>
+      <p>And we make them here wherever we can. Not as a slogan, but as the method. We formulate, design and manufacture in Morocco, and import only what cannot be made here, never priced for the border. Our research is young beside the laboratories we compete with, and it is ours.</p>
+      <p>What I want is ordinary. I want better for you to stop being a category for people who can afford to care. I want a mother in Settat and a designer in Casablanca and a footballer in Tangier to reach for the smarter option without it needing to be a statement, because it is there, it is good, and it makes sense.</p>
+      <p>We put our name on every bottle. It is not a claim about the product; it is a commitment from the company: it does what we say, the price is always a smart one, and if something goes wrong, we answer.</p>
+      <p class="first">Smarter hydration, designed for real life, priced with purpose. That is the company. The rest is work.</p>
+      <p><strong>The founder</strong><br />The Smart Hydration Company</p>
+    </div>
+  </article>
+</Base>
+<style>
+  article { padding-block: clamp(32px, 4vw, 64px) clamp(72px, 9vw, 136px); row-gap: clamp(40px, 6vw, 88px); }
+  .display { font-size: clamp(3.75rem, 12vw, 12rem); }
+  .text > * + * { margin-top: 1.35em; }
+  .text p { font-size: clamp(1.125rem, 1.35vw, 1.25rem); line-height: 1.6; max-width: 36em; }
+  .text .first { font-size: clamp(1.625rem, 2.6vw, 2.375rem); line-height: 1.2; letter-spacing: -0.03em; font-weight: 600; max-width: 24em; }
+  @media (min-width: 960px) { .text { grid-column: 5 / -1; } }
+</style>

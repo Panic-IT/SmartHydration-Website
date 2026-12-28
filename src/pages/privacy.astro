@@ -1,0 +1,12 @@
+---
+import Text from '../layouts/Text.astro';
+import Contact from '../components/Contact.astro';
+import { shop } from '../config';
+const live = Boolean(import.meta.env.PUBLIC_ORDER_ENDPOINT);
+---
+<Text title="privacy" description="What this website keeps about you, and why." draft>
+  <h2>what stays on your device</h2><p>Your basket, and a copy of your orders with their number, city and contents, so you can track them. It does not include your name, phone number or address. You can erase it by clearing this site's data in your browser.</p>
+  <h2>what we receive</h2><p>{live ? `When you order: your name, phone number, address and what you ordered. We use them to deliver and to answer you, and we pass the delivery details to ${shop.carrier}.` : 'Nothing for now. The shop is not open, and orders are not sent.'}</p>
+  <h2>what we do not do</h2><p>This site has no advertising trackers and no audience measurement.</p>
+  <h2>your rights</h2><p>Under law 09-08, you can ask to see, correct or erase what we hold about you. CNDP registration number: to be completed.</p><p><Contact to="general" /></p>
+</Text>

@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+import Levels from '../../components/Levels.astro';
+const values = [
+  ['better for you', 'Every product improves on the default it replaces.'],
+  ['clarity', 'Say what it is for and what it does.'],
+  ['respect', 'For your intelligence and your budget.'],
+  ['ingenuity', 'Solve it here, with our own decision, not a licence.'],
+  ['discipline', 'Nothing in the price that adds no value.'],
+  ['consistency', 'The same product, the same smart price, the same signature.'],
+  ['inclusive', 'Better for you is for everyone, not for a few.'],
+  ['care', 'For the people who drink it, make it and sell it.'],
+];
+---
+<Base title="The house" description="The Smart Hydration Company makes smarter, better-for-you drinks in Morocco, priced with purpose.">
+  <section class="open">
+    <Levels level={0.36} start={[0.36, 0.36, 0.36, 0.36, 0.36, 0.9, 0.9, 0.36, 0.36, 0.36, 0.36, 0.36]} />
+    <div class="wrap">
+      <h1 class="xl">one house, many drinks, the same name on every bottle</h1>
+    </div>
+  </section>
+  <section class="wrap grid section">
+    <h2 class="lg a">our mission</h2>
+    <p class="lg b">To make smarter, better-for-you hydration the everyday choice in Morocco: made here wherever it can be, and priced with purpose.</p>
+  </section>
+  <section class="pillars">
+    <div class="aero"><h2 class="lg">smarter by default</h2><p>Every product is better for you than the default it replaces: less sugar, a real function, a real benefit.</p><p><strong>How to check us:</strong> put ours beside the market leader. The difference should be on the label.</p></div>
+    <div class="panel"><h2 class="lg">one standard</h2><p>Water, iced tea or electrolytes, every drink is held to the same standard and carries the same signature.</p><p><strong>How to check us:</strong> each one says what it is and what it does, and shows its figures.</p></div>
+    <div class="ink"><h2 class="lg">priced with purpose</h2><p>You pay for quality, identity and consideration, never for the source on the label or the port it came through.</p><p><strong>How to check us:</strong> compare the price with an import that does the same job.</p></div>
+  </section>
+  <section class="wrap section">
+    <h2 class="lg">what we hold to</h2>
+    <dl class="values">{values.map(([a, b]) => <div><dt class="md">{a}</dt><dd>{b}</dd></div>)}</dl>
+  </section>
+  <section class="flush grid">
+    <div class="drop aero"><img src="/brand/droplet-white.webp" width="507" height="600" alt="" loading="lazy" /></div>
+    <div class="say panel">
+      <h2 class="xl">this came from us</h2>
+      <p class="lead">Every drink has its own name and its own character. The signature underneath is ours, and it is the same size on all of them. It is not a claim about the product. It means that if something goes wrong, we answer.</p>
+      <p><a class="link" href="/house/founder">Read the founder's manifesto</a></p>
+    </div>
+  </section>
+  <section class="wrap grid section">
+    <h2 class="lg a">where we are going</h2>
+    <p class="lg b">To become the reference for hydration across North Africa and emerging markets, and to prove that better for you can be inclusive, not elitist.</p>
+  </section>
+</Base>
+<script>
+  import { levels } from '../../scripts/levels';
+  levels(document.querySelector<HTMLElement>('.levels')!);
+</script>
+<style>
+  .open { position: relative; border-top: 1px solid var(--panel); overflow: hidden; }
+  .open .wrap { position: relative; min-height: min(640px, 76svh); padding-block: clamp(40px, 5vw, 72px); pointer-events: none; }
+  .open h1 { max-width: 11em; font-size: clamp(3rem, 7.6vw, 7.25rem); letter-spacing: -0.05em; line-height: 0.92; }
+  .grid.section { row-gap: 24px; }
+  .b { font-weight: 500; line-height: 1.14; letter-spacing: -0.03em; text-wrap: pretty; }
+  .pillars { display: grid; }
+  .pillars > div { padding: 40px var(--margin) 56px; }
+  .pillars p { margin-top: 1.25rem; max-width: 26em; }
+  .values { display: grid; gap: 0 var(--gutter); margin-top: 32px; }
+  .values div { border-top: 3px solid var(--ink); padding: 16px 0 40px; }
+  .values dt { font-weight: 700; }
+  .flush { column-gap: 0; }
+  .drop { display: grid; place-items: center; min-height: 320px; }
+  .drop img { height: 220px; width: auto; }
+  .say { padding: clamp(48px, 7vw, 112px) var(--margin); }
+  .say > * + * { margin-top: 1.5rem; }
+  @media (min-width: 720px) { .values { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 960px) {
+    .a { grid-column: span 4; } .b { grid-column: 5 / -1; }
+    .pillars { grid-template-columns: repeat(3, 1fr); }
+    .pillars > div { padding: 40px 40px 72px; } .pillars > div:first-child { padding-left: var(--margin); }
+    .values { grid-template-columns: repeat(4, 1fr); }
+    .drop { grid-column: span 5; } .say { grid-column: span 7; } .drop img { height: 320px; }
+  }
+</style>

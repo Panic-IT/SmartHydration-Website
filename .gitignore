@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-preview/
+.astro/
+.env
+.env.*
+!.env.example
+# Products that are not on sale yet. Kept out of this public repository.
+drafts/

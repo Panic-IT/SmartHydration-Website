@@ -1,0 +1,63 @@
+---
+import Text from '../../layouts/Text.astro';
+---
+<Text title="how much sugar is in it" description="Work out the sugar in any bottle, in grams and teaspoons, from two numbers on the label." lead="Labels give sugar per 100 ml. You drink the whole bottle. Here is the sum.">
+  <form slot="wide" class="wrap calc" aria-label="Sugar in a bottle">
+    <div class="grid">
+      <div class="in">
+        <div class="field"><label for="per">Sugar per 100 ml: <output id="per-out">10.6 g</output></label><input id="per" type="range" min="0" max="15" step="0.1" value="10.6" /></div>
+        <div class="field"><label for="size">Bottle size: <output id="size-out">500 ml</output></label><input id="size" type="range" min="200" max="1500" step="10" value="500" /></div>
+        <p class="small muted">It starts on a regular cola: 10.6 g per 100 ml, as printed on leading brands in Europe.</p>
+      </div>
+      <div class="vessel" aria-hidden="true">
+        <div class="water"></div>
+        <span class="mark" style="--at:50%">50 g</span><span class="mark" style="--at:25%">25 g</span>
+      </div>
+      <p class="out" aria-live="polite"><span class="figure" data-g>53 g</span><span class="md" data-t>about 13 teaspoons</span></p>
+    </div>
+  </form>
+  <h2>what the lines mean</h2>
+  <p>The World Health Organization advises adults and children to keep free sugars under 10% of the energy they take in. For someone who eats 2,000 kcal a day, that is about 50 g. It suggests going under 5%, about 25 g, for a further benefit.</p>
+  <p>Free sugars are the ones added to food and drinks, plus those in honey, syrups and fruit juice. The sugar in whole fruit and plain milk does not count.</p>
+  <h2>do it yourself</h2>
+  <ol>
+    <li>Find "of which sugars" on the label, per 100 ml.</li>
+    <li>Multiply it by the size of the bottle in ml, then divide by 100. That is the sugar in grams.</li>
+    <li>Divide by 4 to get teaspoons.</li>
+  </ol>
+  <h2>source</h2>
+  <p><a href="https://www.who.int/publications/i/item/9789241549028">World Health Organization, Guideline: sugars intake for adults and children, 2015</a>.</p>
+</Text>
+<script>
+  const per = document.querySelector<HTMLInputElement>('#per')!;
+  const size = document.querySelector<HTMLInputElement>('#size')!;
+  const water = document.querySelector<HTMLElement>('.water')!;
+  const run = () => {
+    const g = (Number(per.value) * Number(size.value)) / 100;
+    document.querySelector('#per-out')!.textContent = `${Number(per.value).toFixed(1)} g`;
+    document.querySelector('#size-out')!.textContent = `${size.value} ml`;
+    document.querySelector('[data-g]')!.textContent = `${Math.round(g)} g`;
+    const t = Math.round(g / 4);
+    document.querySelector('[data-t]')!.textContent = g === 0 ? 'no sugar' : t === 0 ? 'under a teaspoon' : `about ${t} teaspoon${t === 1 ? '' : 's'}`;
+    water.style.setProperty('--v', `${Math.min(100, g)}%`);
+  };
+  per.addEventListener('input', run);
+  size.addEventListener('input', run);
+  document.querySelector('.calc')!.addEventListener('submit', (e) => e.preventDefault());
+  run();
+</script>
+<style>
+  .calc { padding-block: 0 56px; }
+  .calc .grid { row-gap: 32px; align-items: end; }
+  .in { display: grid; gap: 28px; }
+  input[type='range'] { appearance: none; min-height: 44px; padding: 0; border: 0; background: linear-gradient(var(--ink), var(--ink)) center / 100% 3px no-repeat; cursor: pointer; }
+  input[type='range']::-webkit-slider-thumb { appearance: none; width: 24px; height: 36px; background: var(--ink); border: 0; }
+  input[type='range']::-moz-range-thumb { width: 24px; height: 36px; background: var(--ink); border: 0; border-radius: 0; }
+  output { font-family: var(--figure); font-variant-numeric: tabular-nums; }
+  .vessel { position: relative; height: 340px; background: var(--panel); border-bottom: 3px solid var(--ink); }
+  .water { position: absolute; inset: 0; background: var(--aero); clip-path: inset(calc(100% - var(--v, 53%)) 0 0); transition: clip-path 0.35s var(--settle); }
+  .mark { position: absolute; left: 0; right: 0; bottom: var(--at); padding: 0 0 4px 12px; border-bottom: 1.5px dashed var(--ink); font-weight: 700; }
+  .out .figure { display: block; font-size: clamp(5rem, 11vw, 10rem); }
+  .out .md { font-weight: 700; display: block; margin-top: 12px; }
+  @media (min-width: 960px) { .in { grid-column: span 4; } .vessel { grid-column: 6 / span 2; height: 420px; } .out { grid-column: 9 / -1; } }
+</style>

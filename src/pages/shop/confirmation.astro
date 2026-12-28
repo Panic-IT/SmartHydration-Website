@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import Receipt from '../../components/Receipt.astro';
+import Pack from '../../components/Pack.astro';
+---
+<Base title="Your order" description="Your order with The Smart Hydration Company." shop noindex>
+  <div class="wrap grid page-head" data-has hidden>
+    <div class="say">
+      <h1 class="xl" data-title>order received</h1>
+      <p class="lead" data-lead></p>
+      <p class="ref">Order number<br /><span class="figure" data-ref></span></p>
+      <Receipt />
+      <p><a class="link" href="/shop/track">Track this order</a></p>
+    </div>
+    <div class="art aero"><Pack pack={12} cap="#25245c" container="bottle" /></div>
+  </div>
+  <div class="wrap page-head" data-none hidden>
+    <h1 class="xl">no order here</h1>
+    <p class="lead">We could not find an order made in this browser.</p>
+    <p class="go"><a class="btn" href="/shop">Go to the shop</a></p>
+  </div>
+</Base>
+<script>
+  import { orders } from '../../scripts/basket';
+  import { receipt } from '../../scripts/receipt';
+  const [o] = orders();
+  document.querySelector<HTMLElement>('[data-has]')!.hidden = !o;
+  document.querySelector<HTMLElement>('[data-none]')!.hidden = Boolean(o);
+  if (o) {
+    if (!o.sent) document.querySelector('[data-title]')!.textContent = 'test order placed';
+    document.querySelector('[data-lead]')!.textContent = o.sent
+      ? 'We will call you to confirm it, then the driver brings it to you. Have the amount ready in cash.'
+      : 'This is how an order will look. The shop is not open yet, so nothing was sent and nothing will arrive.';
+    document.querySelector('[data-ref]')!.textContent = o.ref;
+    receipt(document.querySelector<HTMLElement>('[data-receipt]')!, o);
+    const pack = document.querySelector('.pack')!;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      pack.classList.add('lifted');
+      setTimeout(() => pack.classList.remove('lifted'), 250);
+    }
+  }
+</script>
+<style>
+  .grid { row-gap: 48px; align-items: start; }
+  .say > * + * { margin-top: 1.75rem; }
+  .ref { font-weight: 700; margin-bottom: 2.5rem; }
+  .ref .figure { display: inline-block; margin-top: 8px; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -0.02em; }
+  .art { padding: 40px; }
+  .go { margin-top: 1.5rem; }
+  @media (min-width: 960px) { .say { grid-column: span 7; } .art { grid-column: 9 / -1; } }
+</style>

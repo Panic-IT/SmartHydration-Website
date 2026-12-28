@@ -1,0 +1,160 @@
+@font-face {
+  font-family: 'Nunito Sans';
+  src: url('@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nunito';
+  src: url('@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+
+:root {
+  /* Palette: canvas 55-60%, aero 30-35%, space cadet 10-15%. */
+  --canvas: #ffffff;
+  --aero: #71bfea;
+  --ink: #25245c;
+  --panel: #e3f2fb;
+  --muted: #5c5b86;
+  --line: #c9d3e4;
+
+  --margin: 16px;
+  --gutter: 16px;
+  --text: 'Nunito Sans', system-ui, sans-serif;
+  --figure: 'Nunito', 'Nunito Sans', system-ui, sans-serif;
+
+  --t-display: clamp(3.75rem, 13.6vw, 14rem);
+  --t-xl: clamp(2.75rem, 6.4vw, 6rem);
+  --t-lg: clamp(2rem, 3.6vw, 3.25rem);
+  --t-md: clamp(1.375rem, 1.8vw, 1.625rem);
+  --settle: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 720px) {
+  :root { --margin: 40px; --gutter: 24px; }
+}
+@media (min-width: 1100px) {
+  :root { --margin: 72px; --gutter: 32px; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 104px; }
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 var(--text);
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+main { flex: 1; }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; }
+ul[class], ol[class] { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+button, input, select, textarea { font: inherit; color: inherit; border-radius: 0; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.on-ink :focus-visible { outline-color: #fff; }
+
+h1, h2, h3, .display, .xl, .lg {
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.display { font-size: var(--t-display); letter-spacing: -0.055em; line-height: 0.86; }
+.xl { font-size: var(--t-xl); }
+.lg { font-size: var(--t-lg); line-height: 1.04; }
+.md { font-size: var(--t-md); line-height: 1.35; letter-spacing: -0.015em; }
+.lead { font-size: clamp(1.1875rem, 1.6vw, 1.4375rem); line-height: 1.45; font-weight: 350; max-width: 34em; }
+.small { font-size: 0.9375rem; }
+.muted { color: var(--muted); }
+.figure { font-family: var(--figure); font-weight: 600; letter-spacing: -0.04em; line-height: 0.9; font-variant-numeric: lining-nums; }
+
+.wrap { padding-inline: var(--margin); }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+.grid > * { grid-column: 1 / -1; }
+.section { padding-block: clamp(64px, 9vw, 136px); }
+.aero { background: var(--aero); }
+.panel { background: var(--panel); }
+.ink { background: var(--ink); color: #fff; }
+.stack > * + * { margin-top: var(--gap, 1.25rem); }
+
+/* Buttons fill like a vessel: the level rises when you reach for them. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 12px 28px;
+  border: 0;
+  text-decoration: none;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #fff;
+  background: linear-gradient(var(--aero), var(--aero)) bottom / 100% 0 no-repeat var(--ink);
+  transition: background-size 0.45s var(--settle), color 0.2s;
+}
+.btn:hover, .btn:focus-visible { background-size: 100% 100%; color: var(--ink); }
+.btn.light { color: var(--ink); background-color: #fff; background-image: linear-gradient(var(--ink), var(--ink)); }
+.btn.light:hover, .btn.light:focus-visible { color: #fff; }
+.aero .btn:not(.light):hover, .aero .btn:not(.light):focus-visible { background-image: linear-gradient(#fff, #fff); }
+.btn[disabled] { opacity: 0.45; pointer-events: none; }
+.link { font-weight: 700; }
+
+/* Fields */
+.field { display: grid; gap: 6px; }
+.field label, .legend { font-weight: 700; }
+.field .hint { color: var(--muted); font-size: 0.9375rem; }
+.field input, .field textarea, .select {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1.5px solid var(--ink);
+}
+.field [aria-invalid='true'] { background: var(--panel); border-width: 3px; }
+.field .error { font-weight: 700; }
+.select { appearance: none; padding-right: 40px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2325245c' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") right 14px center / 12px no-repeat; }
+
+/* Quantity */
+.qty { display: inline-grid; grid-template-columns: 48px 44px 48px; align-items: center; border: 1.5px solid var(--ink); background: #fff; }
+.qty button { height: 53px; border: 0; background: none; font-size: 1.375rem; line-height: 1; }
+.qty button:hover { background: var(--panel); }
+.qty output { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Long text */
+.prose { max-width: 40em; }
+.prose > * + * { margin-top: 1.1em; }
+.prose h2 { font-size: var(--t-lg); line-height: 1.05; margin-top: 1.7em; }
+.prose h3 { font-size: 1.375rem; letter-spacing: -0.02em; line-height: 1.2; margin-top: 1.6em; }
+.prose ul, .prose ol { padding-left: 1.2em; }
+.prose li + li { margin-top: 0.4em; }
+
+.page-head { padding-block: clamp(48px, 7vw, 104px) clamp(40px, 5vw, 72px); }
+.page-head .lead { margin-top: 1.5rem; }
+
+.table-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: 16px 24px 16px 0; border-bottom: 1px solid var(--line); }
+thead th { border-bottom: 3px solid var(--ink); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 0; top: -100px; z-index: 60; background: var(--ink); color: #fff; padding: 12px 20px; }
+.skip:focus { top: 0; }
+[hidden] { display: none !important; }
+
+/* A bottle walks from the line-up to its own page. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(*) { animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.25s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

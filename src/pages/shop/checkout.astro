@@ -1,0 +1,217 @@
+---
+import Base from '../../layouts/Base.astro';
+import { shop } from '../../config';
+const cities = Object.entries(shop.deliveryFees);
+const live = Boolean(import.meta.env.PUBLIC_ORDER_ENDPOINT);
+---
+<Base title="Checkout" description="Where to deliver, and how you pay." shop noindex>
+  <div class="wrap page-head"><h1 class="xl">checkout</h1></div>
+  <div class="wrap body" data-empty hidden>
+    <p class="md">Your basket is empty, so there is nothing to order yet.</p>
+    <p class="gap"><a class="btn" href="/shop">Go to the shop</a></p>
+  </div>
+  <form class="wrap grid body" novalidate data-checkout hidden>
+    <div class="fields">
+      <h2 class="lg">who and where</h2>
+      <div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required maxlength="80" /></div>
+      <div class="field"><label for="phone">Phone</label><span class="hint" id="phone-hint">A Moroccan number. The driver calls it before arriving.</span><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="phone-hint" maxlength="24" /></div>
+      <div class="field">
+        <label for="city">City</label>
+        <span class="hint" id="city-hint">The delivery fee is fixed for each city.</span>
+        <select class="select" id="city" name="city" required aria-describedby="city-hint">
+          <option value="">Choose your city</option>
+          {cities.map(([c, fee]) => <option value={c} data-fee={fee}>{c}, {shop.currency} {fee}</option>)}
+          <option value="other" data-fee={shop.deliveryFeeElsewhere}>Another city or town, {shop.currency} {shop.deliveryFeeElsewhere}</option>
+        </select>
+      </div>
+      <div class="field" data-town hidden><label for="town">Name of the city or town</label><input id="town" name="town" autocomplete="address-level2" maxlength="60" /></div>
+      <div class="field"><label for="address">Address</label><span class="hint" id="address-hint">Street, number, floor, and anything that helps the driver.</span><textarea id="address" name="address" rows="3" autocomplete="street-address" required aria-describedby="address-hint" maxlength="300"></textarea></div>
+
+      <h2 class="lg">how you pay</h2>
+      <p class="pay panel"><strong>{shop.payment.label}.</strong> {shop.payment.note}</p>
+
+      <div class="field check">
+        <input id="terms" name="terms" type="checkbox" required />
+        <label for="terms">I have read and accept the <a href="/terms-of-sale" target="_blank">terms of sale</a>.</label>
+      </div>
+    </div>
+
+    <aside class="aero">
+      <h2 class="lg">your order</h2>
+      <ul data-lines></ul>
+      <dl>
+        <div><dt>Drinks</dt><dd data-goods></dd></div>
+        <div><dt>Delivery</dt><dd data-fee>Choose a city</dd></div>
+        <div class="all"><dt>To pay in cash</dt><dd class="figure" data-all></dd></div>
+      </dl>
+      {!live && <p><strong>This is a preview.</strong> Nothing is sent and nothing will be delivered.</p>}
+      <button class="btn" type="submit">{live ? 'Order now, pay on delivery' : 'Place a test order'}</button>
+      <p class="problem" role="alert" data-problem></p>
+    </aside>
+  </form>
+  <noscript><p class="wrap">Checkout needs JavaScript to work.</p></noscript>
+</Base>
+
+<script>
+  import { catalogue, clear, goodsTotal, lines, money, remember, url, type Order } from '../../scripts/basket';
+  import { moroccanPhone, orderRef } from '../../scripts/basket-core';
+
+  const ENDPOINT = import.meta.env.PUBLIC_ORDER_ENDPOINT as string | undefined;
+  const form = document.querySelector<HTMLFormElement>('[data-checkout]')!;
+  const q = <T extends HTMLElement>(s: string) => form.querySelector<T>(s)!;
+  const city = q<HTMLSelectElement>('#city');
+  const town = q<HTMLInputElement>('#town');
+  const townField = q('[data-town]');
+  const problem = q('[data-problem]');
+  const submit = q<HTMLButtonElement>('[type="submit"]');
+
+  const fee = () => (city.value ? Number(city.selectedOptions[0].dataset.fee) : null);
+
+  function paint() {
+    const now = lines();
+    form.hidden = now.length === 0;
+    document.querySelector<HTMLElement>('[data-empty]')!.hidden = now.length > 0;
+    q('[data-lines]').replaceChildren(
+      ...now.map((l) => {
+        const item = catalogue.get(l.id)!;
+        const li = document.createElement('li');
+        const a = document.createElement('span');
+        a.textContent = `${l.qty} × ${item.name}, ${item.detail}`;
+        const b = document.createElement('span');
+        b.textContent = money(l.qty * item.price);
+        li.append(a, b);
+        return li;
+      }),
+    );
+    const f = fee();
+    q('[data-goods]').textContent = money(goodsTotal());
+    q('dd[data-fee]').textContent = f === null ? 'Choose a city' : money(f);
+    q('[data-all]').textContent = money(goodsTotal() + (f ?? 0));
+    townField.hidden = city.value !== 'other';
+    town.required = city.value === 'other';
+  }
+
+  const messages: Record<string, string> = {
+    name: 'Enter the name of the person receiving the order.',
+    phone: 'Enter a Moroccan phone number, such as 06 12 34 56 78.',
+    city: 'Choose your city.',
+    town: 'Enter the name of your city or town.',
+    address: 'Enter the address to deliver to.',
+    terms: 'Accept the terms of sale to order.',
+  };
+  type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+  const fields = () => [...form.elements].filter((e): e is Field => (e as Field).name in messages && (e as Field).required);
+  const isValid = (f: Field) =>
+    f.name === 'phone' ? moroccanPhone(f.value) !== null : f instanceof HTMLInputElement && f.type === 'checkbox' ? f.checked : f.value.trim() !== '';
+
+  function mark(f: Field) {
+    const ok = isValid(f);
+    const id = `${f.id}-error`;
+    document.getElementById(id)?.remove();
+    f.toggleAttribute('aria-invalid', !ok);
+    if (!ok) f.setAttribute('aria-invalid', 'true');
+    const hint = `${f.id}-hint`;
+    const described = [document.getElementById(hint) && hint, !ok && id].filter(Boolean).join(' ');
+    if (described) f.setAttribute('aria-describedby', described);
+    else f.removeAttribute('aria-describedby');
+    if (!ok) {
+      const p = document.createElement('p');
+      p.id = id;
+      p.className = 'error';
+      p.textContent = messages[f.name];
+      f.closest('.field')!.append(p);
+    }
+    return ok;
+  }
+
+  // Clear an error while the person types, not when they leave the field: the page
+  // would shift under the pointer and swallow the click that took them away.
+  form.addEventListener('input', (e) => {
+    if (e.target === city) paint();
+    const f = e.target as Field;
+    if (f.hasAttribute('aria-invalid') && isValid(f)) mark(f);
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    problem.textContent = '';
+    const wrong = fields().filter((f) => !mark(f));
+    if (wrong.length) {
+      wrong[0].focus();
+      return;
+    }
+    const now = lines();
+    if (!now.length) return paint();
+    const data = new FormData(form);
+    const order: Order = {
+      ref: orderRef(new Date(), Math.random),
+      date: new Date().toISOString(),
+      city: city.value === 'other' ? town.value.trim() : city.value,
+      payment: 'Cash on delivery',
+      lines: now.map((l) => {
+        const item = catalogue.get(l.id)!;
+        return { name: item.name, detail: item.detail, qty: l.qty, price: item.price };
+      }),
+      goods: goodsTotal(),
+      delivery: fee()!,
+      sent: Boolean(ENDPOINT),
+    };
+    submit.disabled = true;
+    if (ENDPOINT) {
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            ...order,
+            items: now,
+            customer: { name: String(data.get('name')).trim(), phone: moroccanPhone(String(data.get('phone'))), address: String(data.get('address')).trim() },
+          }),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+      } catch {
+        submit.disabled = false;
+        problem.textContent = 'Your order did not go through. Check your connection and try again. Your basket is still here.';
+        return;
+      }
+    }
+    remember(order);
+    clear();
+    location.href = url('shop/confirmation/');
+  });
+
+  paint();
+  addEventListener('pageshow', () => {
+    submit.disabled = false;
+    paint();
+  });
+</script>
+
+<style>
+  .page-head { padding-bottom: 32px; }
+  .body { padding-bottom: 120px; row-gap: 48px; align-items: start; }
+  .gap { margin-top: 1.5rem; }
+  .fields { display: grid; gap: 24px; }
+  .fields h2:not(:first-child) { margin-top: 24px; }
+  .pay { padding: 20px 24px; }
+  .check { grid-template-columns: 28px 1fr; column-gap: 14px; align-items: center; }
+  .check input { width: 28px; height: 28px; min-height: 0; accent-color: var(--ink); margin: 0; }
+  .check label { font-weight: 400; }
+  .check :global(.error) { grid-column: 1 / -1; }
+  aside { padding: 32px; }
+  aside > * + * { margin-top: 1.25rem; }
+  aside ul { list-style: none; padding: 0; }
+  aside :global(li), dl div { display: flex; justify-content: space-between; gap: 20px; padding: 8px 0; }
+  aside :global(li span:last-child), dd { white-space: nowrap; font-weight: 700; }
+  dl { border-top: 1.5px solid var(--ink); padding-top: 8px; }
+  .all { flex-direction: column; gap: 6px; border-top: 1.5px solid var(--ink); margin-top: 8px; padding-top: 16px; }
+  .all dt { font-weight: 700; }
+  .all dd { font-size: 3.25rem; }
+  aside .btn { width: 100%; }
+  .problem:not(:empty) { background: #fff; padding: 14px 16px; font-weight: 700; }
+  @media (min-width: 960px) {
+    .fields { grid-column: span 7; }
+    aside { grid-column: 9 / -1; position: sticky; top: 112px; }
+  }
+  @media (min-width: 960px) and (max-width: 1199px) { aside { grid-column: 8 / -1; } }
+</style>

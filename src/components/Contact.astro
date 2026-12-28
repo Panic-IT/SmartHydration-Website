@@ -1,0 +1,7 @@
+---
+/** A contact address, or an honest line when it is not set in config.ts yet. */
+import { contacts } from '../config';
+interface Props { to: keyof typeof contacts }
+const address = contacts[Astro.props.to] || contacts.general;
+---
+{address ? <a class="link" href={`mailto:${address}`}>{address}</a> : <strong>The address for this will be here when we open.</strong>}

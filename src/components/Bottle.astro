@@ -1,0 +1,26 @@
+---
+import { imageSize } from '../data/drinks';
+interface Props {
+  image: string;
+  alt: string;
+  sizes?: string;
+  eager?: boolean;
+  class?: string;
+  name?: string;
+}
+const { image, alt, sizes = '200px', eager = false, class: cls, name } = Astro.props;
+const [w, h, w2] = imageSize(image);
+---
+
+<img
+  class:list={['bottle', cls]}
+  src={`/img/${image}-600.webp`}
+  srcset={w > w2 ? `/img/${image}-600.webp ${w2}w, /img/${image}-1200.webp ${w}w` : undefined}
+  sizes={w > w2 ? sizes : undefined}
+  width={w}
+  height={h}
+  alt={alt}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+  style={name ? `view-transition-name: ${name}` : undefined}
+/>

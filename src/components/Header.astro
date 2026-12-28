@@ -1,0 +1,107 @@
+---
+const nav = [
+  { href: '/drinks', label: 'our drinks' },
+  { href: '/shop', label: 'shop' },
+  { href: '/good-to-know', label: 'good to know' },
+  { href: '/house', label: 'the house' },
+  { href: '/trade', label: 'for trade' },
+];
+const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+const inBasket = ['/shop/basket', '/shop/checkout'].includes(here);
+const current = (href: string) =>
+  here === href ? 'page' : here.startsWith(href + '/') && !inBasket ? 'true' : undefined;
+---
+
+<header class="wrap">
+  <a class="signature" href="/" aria-label="The Smart Hydration Company, home">
+    <img src="/brand/signature.png" width="1270" height="209" alt="smarthydration" />
+  </a>
+  <nav id="menu" aria-label="Main">
+    <ul class="links">
+      {nav.map((n) => <li><a href={n.href} aria-current={current(n.href)}>{n.label}</a></li>)}
+    </ul>
+  </nav>
+  <a class="basket" href="/shop/basket" aria-current={inBasket ? 'page' : undefined}>
+    basket <span class="n figure" data-basket-count hidden aria-hidden="true">0</span>
+    <span class="sr-only" data-basket-label></span>
+  </a>
+  <button class="toggle" type="button" aria-expanded="false" aria-controls="menu">menu</button>
+</header>
+
+<script>
+  const header = document.querySelector('header')!;
+  const toggle = header.querySelector<HTMLButtonElement>('.toggle')!;
+  const set = (open: boolean) => {
+    header.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'close' : 'menu';
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+  };
+  toggle.addEventListener('click', () => set(!header.classList.contains('open')));
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && header.classList.contains('open')) {
+      set(false);
+      toggle.focus();
+    }
+  });
+  matchMedia('(min-width: 960px)').addEventListener('change', () => set(false));
+  addEventListener('pageshow', () => set(false));
+
+  const badge = header.querySelector<HTMLElement>('.basket')!;
+  document.addEventListener('basket', () => {
+    badge.classList.remove('bump');
+    void badge.offsetWidth;
+    badge.classList.add('bump');
+  });
+</script>
+
+<style>
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    height: 80px;
+    background: #fff;
+    view-transition-name: header;
+  }
+  .signature { margin-right: auto; }
+  .signature img { width: 176px; height: auto; position: relative; z-index: 2; }
+  .links { display: flex; gap: clamp(20px, 2.4vw, 36px); margin: 0; padding: 0; list-style: none; }
+  .links a, .basket, .toggle { font-weight: 700; letter-spacing: -0.015em; text-decoration: none; }
+  .links a { display: block; padding-block: 12px; box-shadow: inset 0 0 0 var(--aero); transition: box-shadow 0.3s var(--settle); }
+  .links a:hover { box-shadow: inset 0 -4px 0 var(--aero); }
+  .links a[aria-current] { box-shadow: inset 0 -4px 0 var(--ink); }
+  .basket { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+  .basket:hover { text-decoration: underline; }
+  .n { display: grid; place-items: center; min-width: 30px; height: 30px; padding-inline: 8px; background: var(--aero); font-size: 1.0625rem; letter-spacing: 0; }
+  .bump .n { animation: fill 0.6s var(--settle); }
+  @keyframes fill {
+    from { background: linear-gradient(var(--aero), var(--aero)) bottom / 100% 0 no-repeat var(--panel); }
+    to { background: linear-gradient(var(--aero), var(--aero)) bottom / 100% 100% no-repeat var(--panel); }
+  }
+  .toggle { display: none; min-height: 44px; padding: 0; border: 0; background: none; }
+
+  @media (max-width: 959px) {
+    header { height: 72px; gap: 20px; }
+    .signature img { width: 148px; }
+    .toggle { display: block; position: relative; z-index: 2; min-width: 52px; text-align: right; }
+    .basket { position: relative; z-index: 2; }
+    nav {
+      position: fixed;
+      inset: 72px 0 0;
+      background: var(--aero);
+      padding: 32px var(--margin);
+      clip-path: inset(100% 0 0);
+      visibility: hidden;
+      transition: clip-path 0.55s var(--settle), visibility 0s 0.55s;
+      overflow-y: auto;
+    }
+    .open nav { clip-path: inset(0); visibility: visible; transition: clip-path 0.55s var(--settle); }
+    .links { display: grid; gap: 4px; }
+    .links a, .links a:hover, .links a[aria-current] { font-size: 2.5rem; font-weight: 600; letter-spacing: -0.045em; line-height: 1.15; padding-block: 8px; box-shadow: none; }
+    .links a[aria-current] { text-decoration: underline; text-decoration-thickness: 4px; }
+  }
+</style>

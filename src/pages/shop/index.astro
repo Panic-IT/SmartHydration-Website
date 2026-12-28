@@ -1,0 +1,98 @@
+---
+import Base from '../../layouts/Base.astro';
+import Bottle from '../../components/Bottle.astro';
+import { groups, packLabel, priceOf, shopDrinks, sizeOf } from '../../data/drinks';
+import { shop } from '../../config';
+const sections = groups.map((g) => ({ ...g, items: shopDrinks.filter((d) => d.group === g.id) })).filter((g) => g.items.length);
+---
+
+<Base title="Shop" description="Order our iced teas and smart drinks in packs of twelve, and Wright sparkling tea by the bottle. Delivered across Morocco." shop>
+  <header class="wrap page-head">
+    <h1 class="xl">shop</h1>
+    <p class="lead">Packs of twelve, and Wright by the bottle. Delivered across Morocco for a fixed fee per city. You pay in cash when it arrives.</p>
+  </header>
+  {
+    sections.map((g) => (
+      <section class="wrap group">
+        <h2 class="lg">{g.name}</h2>
+        <ul class="tiles">
+          {g.items.map((d) => (
+            <li>
+              <form class="tile" data-slug={d.slug}>
+                <a class="pic" href={`/drinks/${d.slug}`} tabindex="-1" aria-hidden="true">
+                  {d.variants.map((v, i) => <Bottle image={v.image} alt="" sizes="150px" class={i === 0 ? 'on' : ''} name={i === 0 ? `drink-${d.slug}` : undefined} />)}
+                </a>
+                <div class="body">
+                  <h3><a href={`/drinks/${d.slug}`}>{d.name}</a></h3>
+                  <p class="price"><span class="figure">{shop.currency} {priceOf(d, d.variants[0])}</span> {packLabel(d)}</p>
+                  <p class="small muted">{d.kind}, {sizeOf(d, d.variants[0])}</p>
+                  {d.variants.length > 1 ? (
+                    <select class="select" name="variant" aria-label={`${d.name}, ${d.variantLabel}`}>
+                      {d.variants.map((v) => <option value={v.id}>{v.name}</option>)}
+                    </select>
+                  ) : (
+                    <p class="one"><input type="hidden" name="variant" value={d.variants[0].id} />{d.variants[0].name}</p>
+                  )}
+                  <button class="btn" type="submit">Add to basket<span class="sr-only">: {d.name}</span></button>
+                </div>
+              </form>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+  <p class="toast on-ink" role="status" data-toast></p>
+</Base>
+
+<script>
+  import { add, url } from '../../scripts/basket';
+  const toast = document.querySelector<HTMLElement>('[data-toast]')!;
+  let timer = 0;
+  document.querySelectorAll<HTMLFormElement>('.tile').forEach((form) => {
+    const field = form.elements.namedItem('variant') as HTMLSelectElement | HTMLInputElement;
+    const pics = [...form.querySelectorAll('.bottle')];
+    field.addEventListener('change', () => pics.forEach((p, i) => p.classList.toggle('on', i === (field as HTMLSelectElement).selectedIndex)));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ok = add(`${form.dataset.slug}/${field.value}`, 1);
+      const name = form.querySelector('h3')!.textContent;
+      const flavour = field instanceof HTMLSelectElement ? ` ${field.selectedOptions[0].text}` : '';
+      const a = document.createElement('a');
+      a.href = url('shop/basket/');
+      a.textContent = 'Go to basket';
+      toast.replaceChildren(ok ? `Added ${name}${flavour}. ` : 'Your browser is blocking storage, so the basket cannot be saved. ');
+      if (ok) toast.append(a);
+      toast.classList.add('up');
+      form.classList.remove('filled');
+      void form.offsetWidth;
+      form.classList.add('filled');
+      clearTimeout(timer);
+      timer = window.setTimeout(() => toast.classList.remove('up'), 6000);
+    });
+  });
+</script>
+
+<style>
+  .page-head { padding-bottom: 24px; }
+  .group { padding-block: 32px 56px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 0; margin: 24px 0 0; padding: 0; border-top: 3px solid var(--ink); }
+  .tile { display: grid; grid-template-rows: 340px 1fr; height: 100%; }
+  .pic { position: relative; background: linear-gradient(var(--aero), var(--aero)) bottom / 100% 42% no-repeat var(--panel); }
+  .tiles li:nth-child(even) .pic { background-color: #fff; }
+  .filled .pic { animation: fill 1.1s var(--settle); }
+  @keyframes fill { 0% { background-size: 100% 42%; } 45% { background-size: 100% 78%; } 100% { background-size: 100% 42%; } }
+  .pic :global(.bottle) { position: absolute; bottom: 20px; left: 50%; height: 286px; width: auto; max-width: 60%; object-fit: contain; object-position: bottom; transform: translate(-50%, 0); clip-path: inset(100% 0 0); transition: clip-path 0.45s var(--settle); }
+  .pic :global(.bottle.on) { clip-path: inset(0); }
+  .body { display: flex; flex-direction: column; gap: 8px; padding: 24px 20px 40px 0; }
+  h3 { font-size: 1.625rem; }
+  h3 a { text-decoration: none; }
+  h3 a:hover { text-decoration: underline; }
+  .price { font-weight: 700; }
+  .price .figure { font-size: 2rem; margin-right: 6px; }
+  .one { min-height: 52px; display: flex; align-items: center; font-weight: 700; }
+  .body .btn { margin-top: auto; }
+  .select, .one { margin-top: 8px; }
+  .toast { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; padding: 20px var(--margin); background: var(--ink); color: #fff; font-weight: 700; transform: translateY(101%); visibility: hidden; transition: transform 0.5s var(--settle), visibility 0s 0.5s; }
+  .toast.up { transform: none; visibility: visible; transition: transform 0.5s var(--settle); }
+</style>

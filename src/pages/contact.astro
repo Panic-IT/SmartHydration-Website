@@ -1,0 +1,20 @@
+---
+import Text from '../layouts/Text.astro';
+import Contact from '../components/Contact.astro';
+import { site } from '../config';
+const routes: { t: string; d: string; to: 'orders' | 'trade' | 'press' | 'careers' | 'general' }[] = [
+  { t: 'an order', d: 'Have your order number ready. It starts with SH.', to: 'orders' },
+  { t: 'stocking our drinks', d: 'Shops, cafés, restaurants, hotels, gyms and offices.', to: 'trade' },
+  { t: 'the press', d: 'Interviews, facts and pictures.', to: 'press' },
+  { t: 'a job', d: 'Tell us what you would make better.', to: 'careers' },
+  { t: 'a drink, or anything else', d: 'If something was wrong with a bottle, keep it and note the date on the cap.', to: 'general' },
+];
+---
+<Text title="contact" description="How to reach The Smart Hydration Company." lead="Pick what it is about, and it reaches the right person.">
+  <dl>{routes.map((r) => <div><dt class="md">{r.t}</dt><dd>{r.d}<br /><Contact to={r.to} /></dd></div>)}</dl>
+  <p>{site.name}<br />{site.city}</p>
+</Text>
+<style>
+  dl div { padding: 24px 0; border-top: 1px solid var(--line); } dl div:first-child { border-top: 3px solid var(--ink); }
+  dt { font-weight: 700; margin-bottom: 6px; }
+</style>

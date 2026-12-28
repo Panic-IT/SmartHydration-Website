@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import Receipt from '../../components/Receipt.astro';
+---
+<Base title="Track an order" description="Look up an order with its number." shop>
+  <div class="wrap page-head">
+    <h1 class="xl">track an order</h1>
+    <p class="lead">Enter the number from your confirmation. It starts with SH.</p>
+    <form novalidate>
+      <div class="field"><label for="ref">Order number</label><input id="ref" name="ref" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" /></div>
+      <button class="btn" type="submit">Find my order</button>
+    </form>
+    <div role="status" data-out></div>
+    <Receipt />
+  </div>
+</Base>
+<script>
+  import { orders } from '../../scripts/basket';
+  import { receipt } from '../../scripts/receipt';
+  const form = document.querySelector('form')!;
+  const input = form.querySelector('input')!;
+  const out = document.querySelector<HTMLElement>('[data-out]')!;
+  const box = document.querySelector<HTMLElement>('[data-receipt]')!;
+  input.value = orders()[0]?.ref ?? '';
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const ref = input.value.trim().toUpperCase();
+    const o = orders().find((x) => x.ref === ref);
+    box.replaceChildren();
+    if (!ref) out.textContent = 'Enter your order number first.';
+    else if (!o) out.textContent = `We could not find ${ref} in this browser. Check the number, or look on the device you ordered with.`;
+    else {
+      const day = new Date(o.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      out.textContent = o.sent ? `Received on ${day}. We call you before the driver sets off.` : `Test order placed on ${day}. It was not sent.`;
+      receipt(box, o);
+    }
+  });
+</script>
+<style>
+  form { display: grid; gap: 16px; max-width: 460px; margin-top: 40px; }
+  [data-out]:not(:empty) { margin-block: 40px 24px; font-weight: 700; font-size: 1.1875rem; max-width: 34em; }
+</style>

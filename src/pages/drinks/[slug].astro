@@ -1,0 +1,252 @@
+---
+import Base from '../../layouts/Base.astro';
+import Bottle from '../../components/Bottle.astro';
+import Levels from '../../components/Levels.astro';
+import Pack from '../../components/Pack.astro';
+import { drinks, groups, priceOf, sellable, sizeOf, type Drink } from '../../data/drinks';
+import { shop } from '../../config';
+
+export function getStaticPaths() {
+  return drinks.map((d) => ({ params: { slug: d.slug }, props: { d } }));
+}
+interface Props {
+  d: Drink;
+}
+const { d } = Astro.props;
+const canBuy = sellable(d);
+const start = d.slug === 'niaama' ? 1 : 0;
+const v0 = d.variants[start];
+const group = groups.find((g) => g.id === d.group)!;
+const others = drinks.filter((o) => o.slug !== d.slug);
+const each = (n: number) => (n / d.pack).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const unit = d.container === 'can' ? 'can' : 'bottle';
+---
+
+<Base title={d.name} description={d.what} shop={canBuy} noindex={Boolean(d.upcoming)}>
+  <div class="top" data-product>
+    <div class="stage">
+      <Levels level={0.56} channels={6} start={[0.3, 0.7, 0.42, 0.62, 0.24, 0.74]} />
+      <div class:list={['show', d.photo && 'photo']} style={`--s:${Math.max(d.scale, 0.66)}`}>
+        {
+          d.variants.map((v, i) => (
+            <Bottle image={v.image} alt={`${d.name} ${v.name}`} eager={i === start} sizes="(min-width: 960px) 260px, 180px"
+              class={i === start ? 'on' : ''} name={i === start ? `drink-${d.slug}` : undefined} />
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="buy">
+      <p><a href={`/drinks#${d.group}`}>{group.name}</a></p>
+      <h1 class="xl">{d.name}</h1>
+      <p class="lead">{d.what}</p>
+
+      {
+        d.variants.length > 1 ? (
+          <fieldset>
+            <legend class="legend">{d.variantLabel}</legend>
+            <div class="chips">
+              {d.variants.map((v, i) => (
+                <label>
+                  <input type="radio" name="variant" value={v.id} checked={i === start} data-price={priceOf(d, v)} data-cap={v.cap} data-name={v.name} />
+                  <span>{v.name}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ) : (
+          <p><strong>{v0.name}</strong>, {sizeOf(d, v0)}</p>
+        )
+      }
+
+      {
+        canBuy && (
+          <form class="order" data-slug={d.slug} data-variant={v0.id}>
+            <div class="pack-row">
+              <div class="pack-art"><Pack pack={d.pack} cap={v0.cap} container={d.container} /></div>
+              <div>
+                <p class="price"><span class="figure" data-price>{shop.currency} {priceOf(d, v0)}</span></p>
+                <p>{d.pack === 1 ? `One bottle, ${sizeOf(d, v0)}` : `Pack of ${d.pack}, ${sizeOf(d, v0)} each`}</p>
+                {d.pack > 1 && <p class="muted small">{shop.currency} {each(priceOf(d, v0))} a {unit}. Delivery is extra.</p>}
+                {d.pack === 1 && <p class="muted small">Delivery is extra.</p>}
+              </div>
+            </div>
+            <div class="add">
+              <div class="qty" role="group" aria-label={d.pack === 1 ? 'Number of bottles' : 'Number of packs'}>
+                <button type="button" data-step="-1" aria-label="One less">−</button>
+                <output aria-live="polite">1</output>
+                <button type="button" data-step="1" aria-label="One more">+</button>
+              </div>
+              <button class="btn" type="submit">Add to basket</button>
+            </div>
+            <p class="done" role="status"></p>
+          </form>
+        )
+      }
+      {!canBuy && !d.upcoming && <p class="note">{d.name.charAt(0).toUpperCase() + d.name.slice(1)} is not sold in the online shop. Shops, offices and restaurants can order it through <a href="/trade">our trade team</a>.</p>}
+      {d.upcoming && <p class="note">On sale in {d.upcoming}.</p>}
+    </div>
+  </div>
+
+  <section class="wrap grid section facts">
+    <div class="does">
+      <h2 class="lg">what it does</h2>
+      {d.does.map((t) => <p class="md">{t}</p>)}
+      {d.notes?.map((t) => <p>{t}</p>)}
+      {d.origin && <p><strong>{d.origin}</strong></p>}
+    </div>
+    <div class="figs">
+      <h2 class="lg">the figures</h2>
+      <dl>
+        {d.figures.map((f) => (<div><dt>{f.label}</dt><dd class="figure">{f.value}</dd></div>))}
+      </dl>
+      {d.source && <p class="small muted">Source: {d.source}.</p>}
+      <p class="small muted">The full nutrition table, per {unit}, goes here once the lab figures are confirmed.</p>
+    </div>
+  </section>
+
+  <section class="panel wrap where">
+    <div class="grid">
+      <h2 class="lg">where to find it</h2>
+      <div class="stack">
+        {canBuy && <p class="md">Order it here. We deliver to every city in Morocco, for a fixed fee per city, and you pay in cash on delivery.</p>}
+        {!canBuy && <p class="md">{d.upcoming ? `Nowhere yet. It goes on sale in ${d.upcoming}.` : 'In shops. We are putting the list of places together and will publish it here.'}</p>}
+        <p><a class="link" href={canBuy ? '/shop/delivery-returns' : '/trade'}>{canBuy ? 'How delivery works' : 'Stock it in your shop'}</a></p>
+      </div>
+    </div>
+  </section>
+
+  <nav class="wrap section more" aria-label="Other drinks">
+    <h2 class="lg">the rest of the house</h2>
+    <ul>
+      {others.map((o) => (<li><a href={`/drinks/${o.slug}`}><span style={`--s:${o.scale}`}><Bottle image={(o.slug === 'niaama' ? o.variants[1] : o.variants[0]).image} alt="" sizes="100px" name={`drink-${o.slug}`} /></span>{o.name}</a></li>))}
+    </ul>
+  </nav>
+</Base>
+
+<script>
+  import { levels } from '../../scripts/levels';
+  import { add, money, url } from '../../scripts/basket';
+
+  const product = document.querySelector<HTMLElement>('[data-product]')!;
+  const water = levels(product.querySelector<HTMLElement>('.levels')!);
+  const bottles = [...product.querySelectorAll<HTMLElement>('.show .bottle')];
+  const inputs = [...product.querySelectorAll<HTMLInputElement>('input[name="variant"]')];
+  const form = product.querySelector<HTMLFormElement>('form.order');
+  const pack = product.querySelector<SVGElement>('.pack');
+  let at = Math.max(0, bottles.findIndex((b) => b.classList.contains('on')));
+
+  product.addEventListener('change', (e) => {
+    const input = e.target as HTMLInputElement;
+    if (input.name !== 'variant') return;
+    const next = inputs.indexOf(input);
+    const dir = next > at ? 1 : -1;
+    bottles[next].style.transition = 'none';
+    bottles[next].style.setProperty('--x', String(dir));
+    void bottles[next].offsetWidth;
+    bottles[next].style.transition = '';
+    bottles[at].style.setProperty('--x', String(-dir));
+    bottles[at].classList.remove('on');
+    bottles[next].classList.add('on');
+    at = next;
+    water.disturb(1.6);
+    if (form) {
+      form.dataset.variant = input.value;
+      pack?.style.setProperty('--cap', input.dataset.cap!);
+      form.querySelector('[data-price]')!.textContent = money(Number(input.dataset.price));
+      form.querySelector('.done')!.textContent = '';
+    }
+  });
+
+  if (form) {
+    const out = form.querySelector('output')!;
+    const done = form.querySelector<HTMLElement>('.done')!;
+    form.addEventListener('click', (e) => {
+      const step = (e.target as HTMLElement).closest<HTMLElement>('[data-step]')?.dataset.step;
+      if (step) out.textContent = String(Math.min(20, Math.max(1, Number(out.textContent) + Number(step))));
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const qty = Number(out.textContent);
+      const ok = add(`${form.dataset.slug}/${form.dataset.variant}`, qty);
+      done.replaceChildren();
+      if (!ok) {
+        done.textContent = 'Your browser is blocking storage, so the basket cannot be saved. Allow site data and try again.';
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = url('shop/basket/');
+      a.textContent = 'Go to basket';
+      done.append('Added to basket. ', a);
+      pack?.classList.add('lifted');
+      void pack?.getBoundingClientRect();
+      requestAnimationFrame(() => pack?.classList.remove('lifted'));
+      water.disturb(2);
+    });
+  }
+</script>
+
+<style>
+  .top { display: grid; }
+  .stage { position: relative; height: 62svh; min-height: 400px; overflow: hidden; border-top: 1px solid var(--panel); }
+  .show { position: absolute; inset: 24px 0 24px; }
+  .show :global(.bottle) {
+    position: absolute; bottom: 0; left: 50%;
+    height: calc(var(--s) * 100%); width: auto; max-width: 70%; object-fit: contain; object-position: bottom;
+    transform: translateX(calc(-50% + var(--x, 1) * 90vw)); visibility: hidden;
+    transition: transform 0.75s var(--settle), visibility 0s 0.75s;
+  }
+  .show :global(.bottle.on) { transform: translateX(-50%); visibility: visible; transition: transform 0.75s var(--settle); }
+  .show.photo { inset: 0; }
+  .show.photo :global(.bottle) { height: 100%; width: 100%; max-width: none; object-fit: cover; object-position: center 35%; }
+  .buy { padding: 40px var(--margin) 56px; }
+  .buy > * + * { margin-top: 1.5rem; }
+  .buy > h1 { margin-top: 0.5rem; }
+  .legend { margin-bottom: 10px; }
+  .chips { display: flex; flex-wrap: wrap; }
+  .chips label { position: relative; }
+  .chips input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .chips span { display: block; padding: 12px 18px; font-weight: 700; border: 1.5px solid var(--ink); margin: 0 -1.5px -1.5px 0; }
+  .chips label:hover span { background: var(--panel); }
+  .chips input:checked + span { background: var(--ink); color: #fff; }
+  .chips input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .order > * + * { margin-top: 1.5rem; }
+  .pack-row { display: grid; grid-template-columns: 132px 1fr; gap: 24px; align-items: center; }
+  .pack-art { background: var(--aero); padding: 14px; }
+  .price .figure { font-size: clamp(2.75rem, 4vw, 3.75rem); }
+  .add { display: flex; flex-wrap: wrap; gap: 12px; }
+  .add .btn { flex: 1; }
+  .done { min-height: 1.6em; font-weight: 700; }
+  .note { padding: 20px 24px; background: var(--panel); max-width: 34em; }
+  @media (min-width: 960px) {
+    .top { grid-template-columns: 1fr 1fr; }
+    .stage { height: auto; min-height: min(760px, calc(100svh - 128px)); }
+    .show { inset: 40px 0 40px; }
+    .show :global(.bottle) { transform: translateX(calc(-50% + var(--x, 1) * 50vw)); }
+    .buy { padding: 56px var(--margin) 72px clamp(40px, 5vw, 88px); align-self: center; }
+  }
+
+  .facts { row-gap: 64px; }
+  .does > * + * { margin-top: 1.25rem; }
+  .does .md { max-width: 24em; }
+  .figs dl { margin-top: 1.25rem; border-top: 3px solid var(--ink); }
+  .figs dl div { display: flex; flex-direction: column-reverse; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .figs dt { font-weight: 700; margin-top: 8px; }
+  .figs dd { font-size: clamp(3.5rem, 7vw, 6.5rem); }
+  .figs p { margin-top: 1rem; }
+  .where { padding-block: clamp(48px, 6vw, 88px); }
+  .where .grid { row-gap: 24px; }
+  @media (min-width: 960px) {
+    .does { grid-column: span 6; }
+    .figs { grid-column: 8 / -1; }
+    .where h2 { grid-column: span 5; }
+    .where .stack { grid-column: 6 / -1; }
+  }
+
+  .more ul { display: flex; gap: 0; margin: 40px calc(var(--margin) * -1) 0; padding: 0 var(--margin) 12px; list-style: none; overflow-x: auto; }
+  .more li { flex: 1 0 120px; }
+  .more a { display: block; font-weight: 700; text-decoration: none; line-height: 1.2; }
+  .more a:hover { text-decoration: underline; }
+  .more span { display: flex; align-items: flex-end; height: 220px; padding-bottom: 14px; margin-bottom: 12px; border-bottom: 3px solid var(--ink); }
+  .more :global(.bottle) { height: calc(var(--s) * 100%); width: auto; }
+</style>

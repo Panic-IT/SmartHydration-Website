@@ -1,0 +1,263 @@
+---
+import Base from '../layouts/Base.astro';
+import Bottle from '../components/Bottle.astro';
+import Levels from '../components/Levels.astro';
+import Pack from '../components/Pack.astro';
+import { drinks, shopDrinks, packLabel, priceOf, type Drink } from '../data/drinks';
+import { shop, site } from '../config';
+
+const order = ['niaama', 'twistea', 'shai', 'sultan-iced-tea', 'sultan-soda-tea', 'lyte', 'coco', 'wright'];
+const lineup = order.map((s) => drinks.find((d) => d.slug === s)!);
+const heroVariant: Record<string, number> = { niaama: 1, 'sultan-iced-tea': 0 };
+const pick = (d: Drink) => d.variants[heroVariant[d.slug] ?? 0];
+const first = shopDrinks.find((d) => d.slug === 'shai')!;
+---
+
+<Base title={site.name} description="Water, iced teas and smart drinks from The Smart Hydration Company. Smarter hydration, designed for real life, priced with purpose.">
+  <section class="hero">
+    <Levels level={0.5} start={[0.1, 0.78, 0.3, 1, 0.52, 0.06, 0.86, 0.38, 0.94, 0.16, 0.66, 0.26]} />
+    <div class="wrap hero-in">
+      <h1 class="display">drink smarter</h1>
+      <div class="grid floor">
+        <div class="say">
+          <p class="lead">{site.promise}</p>
+          <p class="acts"><a class="btn" href="/shop">Order a pack</a></p>
+        </div>
+        <ul class="lineup" aria-label="Our drinks">
+          {
+            lineup.map((d, i) => (
+              <li style={`--i:${i}`}>
+                <a href={`/drinks/${d.slug}`} data-channel>
+                  <span class="stand" style={`--s:${d.scale}`}>
+                    <Bottle image={pick(d).image} alt="" eager sizes="(min-width: 1100px) 110px, 12vw" name={`drink-${d.slug}`} />
+                  </span>
+                  <span class="name">{d.name}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap grid proof">
+    <div class="proof-say">
+      <h2 class="xl">less in the bottle. here's the count.</h2>
+      <p class="lead">Shai is brewed from real tea leaves. A 500 ml bottle has 49 kcal. The same amount of a regular cola has 210.</p>
+      <p><a class="link" href="/drinks/whats-in-it">See what's in every drink</a></p>
+      <p class="small muted">Shai: 49 kcal per 500 ml bottle, our product data. Regular cola: 42 kcal per 100 ml, the figure printed on leading brands in Europe.</p>
+    </div>
+    <div class="gauge" role="img" aria-label="Energy in 500 ml: Shai 49 kcal, regular cola 210 kcal">
+      <div class="col"><div class="fill us" style="--v:23.3%"></div><p class="read" style="--v:23.3%"><span class="figure">49</span> kcal</p><p class="who">shai, 500 ml</p></div>
+      <div class="col"><div class="fill them" style="--v:100%"></div><p class="read" style="--v:100%"><span class="figure">210</span> kcal</p><p class="who">regular cola, 500 ml</p></div>
+    </div>
+  </section>
+
+  <section class="packs aero" data-packs>
+    <div class="wrap grid">
+      <div class="packs-art">
+        <Pack pack={12} cap={first.variants[0].cap} container={first.container} />
+        <Pack pack={1} cap="#D9A93A" container="bottle" />
+      </div>
+      <div class="packs-say">
+        <h2 class="xl">sold in twelves</h2>
+        <p class="lead">Every pack holds twelve. Wright is the exception: it comes by the bottle. We deliver across Morocco and you pay the driver.</p>
+        <fieldset>
+          <legend class="sr-only">Choose a drink</legend>
+          <div class="chips">
+            {
+              shopDrinks.map((d) => (
+                <label>
+                  <input type="radio" name="pack" value={d.slug} checked={d.slug === first.slug}
+                    data-cap={d.variants[0].cap} data-container={d.container} data-pack={d.pack} data-name={d.name}
+                    data-label={packLabel(d)} data-price={priceOf(d, d.variants[0])} />
+                  <span>{d.name}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+        <p class="packs-price" aria-live="polite"><span class="figure" data-price>{shop.currency} {priceOf(first, first.variants[0])}</span> <span data-label>{packLabel(first)}</span></p>
+        <p><a class="btn" href={`/drinks/${first.slug}`} data-go>Choose your {first.name}</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="house grid flush">
+    <div class="house-drop ink"><img src="/brand/droplet-white.webp" width="507" height="600" alt="" loading="lazy" /></div>
+    <div class="house-say panel">
+      <h2 class="xl">made here. made better.</h2>
+      <p class="lead">You pay for quality, identity, and the consideration that went into making it fit your life. You do not pay for the mountain on the label or the port the bottle came through.</p>
+      <p><a class="link" href="/house/founder">Read the founder's manifesto</a></p>
+    </div>
+  </section>
+
+  <section class="section wrap know">
+    <h2 class="lg">good to know</h2>
+    <ul class="reads">
+      <li><a href="/good-to-know/sugar"><span class="xl">how much sugar is in it</span><span class="muted">Work it out for any bottle, in teaspoons.</span></a></li>
+      <li><a href="/good-to-know/electrolytes"><span class="xl">what electrolytes do</span><span class="muted">Four minerals, and when you need more of them.</span></a></li>
+      <li><a href="/good-to-know/reading-a-label"><span class="xl">how to read a label</span><span class="muted">Five lines that tell you nearly everything.</span></a></li>
+    </ul>
+  </section>
+</Base>
+
+<script>
+  import { levels } from '../scripts/levels';
+  import { url, money } from '../scripts/basket';
+
+  document.querySelectorAll<HTMLElement>('.levels').forEach((el) => levels(el));
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const gauge = document.querySelector<HTMLElement>('.gauge')!;
+  if (!reduced) {
+    gauge.classList.add('empty');
+    new IntersectionObserver(
+      ([e], o) => {
+        if (!e.isIntersecting) return;
+        gauge.classList.remove('empty');
+        o.disconnect();
+      },
+      { threshold: 0.45 },
+    ).observe(gauge);
+  }
+
+  const packs = document.querySelector<HTMLElement>('[data-packs]')!;
+  const [dozen, single] = packs.querySelectorAll<SVGElement>('.pack');
+  const price = packs.querySelector<HTMLElement>('p [data-price]')!;
+  const label = packs.querySelector<HTMLElement>('p [data-label]')!;
+  const go = packs.querySelector<HTMLAnchorElement>('[data-go]')!;
+
+  const drop = (el: SVGElement) => {
+    if (reduced) return;
+    el.classList.add('lifted');
+    void el.getBoundingClientRect();
+    requestAnimationFrame(() => el.classList.remove('lifted'));
+  };
+  const show = () => {
+    const d = packs.querySelector<HTMLInputElement>('input:checked')!.dataset;
+    const one = d.pack === '1';
+    const el = one ? single : dozen;
+    dozen.toggleAttribute('hidden', one);
+    single.toggleAttribute('hidden', !one);
+    el.style.setProperty('--cap', d.cap!);
+    el.dataset.container = d.container;
+    price.textContent = money(Number(d.price));
+    label.textContent = d.label!;
+    go.textContent = `Choose your ${d.name}`;
+    go.href = url(`drinks/${packs.querySelector<HTMLInputElement>('input:checked')!.value}/`);
+    drop(el);
+  };
+  packs.addEventListener('change', show);
+  show();
+  if (!reduced) {
+    dozen.classList.add('lifted');
+    new IntersectionObserver(
+      ([e], o) => {
+        if (!e.isIntersecting) return;
+        dozen.classList.remove('lifted');
+        o.disconnect();
+      },
+      { threshold: 0.4 },
+    ).observe(dozen);
+  }
+</script>
+
+<style>
+  .hero { position: relative; overflow: hidden; border-top: 1px solid var(--panel); }
+  .hero-in { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: clamp(600px, calc(100svh - 81px), 960px); padding-top: clamp(24px, 3.4vw, 56px); }
+  .display { margin-left: -0.05em; pointer-events: none; font-size: min(16.4vw, 34svh); }
+  .floor { align-items: end; row-gap: 32px; }
+  .say { padding-bottom: 8px; }
+  .say .lead { max-width: 20em; font-weight: 500; }
+  .acts { margin-top: 24px; }
+  .lineup { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); margin: 0 calc(var(--margin) * -1); padding: 0; height: 42svh; min-height: 250px; max-height: 470px; }
+  .lineup li { display: grid; }
+  .lineup a { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-height: 0; text-decoration: none; }
+  .stand { flex: 1; min-height: 0; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+  .stand :global(.bottle) { height: calc(var(--s) * 100%); width: auto; max-width: 86%; object-fit: contain; object-position: bottom; transition: transform 0.5s var(--settle); }
+  .lineup a:hover :global(.bottle), .lineup a:focus-visible :global(.bottle) { transform: translateY(-14px); }
+  .lineup a:focus-visible { outline-offset: -6px; }
+  .name { display: none; }
+  .lineup { padding-bottom: 20px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lineup li { animation: rise 1.1s var(--settle) calc(0.35s + var(--i) * 70ms) backwards; }
+    @keyframes rise { from { transform: translateY(105%); } }
+  }
+
+  @media (max-width: 1099px) {
+    .hero :global(.levels) { --channels: 8 !important; }
+  }
+  @media (max-width: 719px) {
+    .display { font-size: 27vw; }
+    .hero-in { min-height: calc(100svh - 73px); }
+  }
+  @media (min-width: 720px) {
+    .name { display: block; height: 3.2em; margin-top: 14px; font-weight: 700; font-size: 0.9375rem; line-height: 1.2; letter-spacing: -0.01em; text-align: center; padding-inline: 4px; }
+    .lineup { padding-bottom: 8px; }
+  }
+  @media (min-width: 1100px) {
+    /* The channels run edge to edge in twelfths, and each drink stands in its own. */
+    .floor { display: block; position: relative; margin-inline: calc(var(--margin) * -1); }
+    .say { position: absolute; left: var(--margin); bottom: 48px; width: calc(33.33vw - var(--margin) - 24px); padding: 0; }
+    .lineup { margin: 0 0 0 33.3333%; height: 56svh; max-height: 560px; }
+  }
+
+  .proof { align-items: end; row-gap: 56px; }
+  .proof-say > * + * { margin-top: 1.5rem; }
+  .proof-say .small { max-width: 34em; }
+  .gauge { display: grid; grid-template-columns: 1fr 1fr; }
+  .col { position: relative; height: clamp(380px, 46vw, 560px); padding-bottom: 48px; }
+  .col::before { content: ''; position: absolute; inset: 0 0 48px; background: var(--canvas); border-bottom: 3px solid var(--ink); }
+  .fill { position: absolute; inset: 0 0 48px; background: var(--aero); transform-origin: bottom; height: calc((100% - 48px) * 1); clip-path: inset(calc(100% - var(--v)) 0 0); transition: clip-path 1.5s var(--settle); }
+  .them { background: var(--panel); }
+  .read { position: absolute; left: 20px; font-weight: 700; }
+  .read { bottom: auto; top: calc((100% - 48px) - (100% - 48px) * 0.233 - 1.1 * clamp(4.5rem, 9vw, 8rem)); transition: opacity 0.5s 0.8s; }
+  .col:last-child .read { top: 20px; }
+  .read .figure { display: inline-block; font-size: clamp(4.5rem, 9vw, 8rem); }
+  .who { position: absolute; bottom: 8px; left: 0; font-weight: 700; }
+  .empty .fill { clip-path: inset(100% 0 0); }
+  .empty .read { opacity: 0; }
+  @media (min-width: 960px) {
+    .proof-say { grid-column: span 6; }
+    .gauge { grid-column: 8 / -1; }
+  }
+
+  .packs { overflow: hidden; }
+  .packs .grid { align-items: center; row-gap: 48px; padding-block: clamp(56px, 7vw, 112px); }
+  .packs-say > * + * { margin-top: 1.5rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0; }
+  .chips label { position: relative; cursor: pointer; }
+  .chips input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .chips span { display: block; padding: 12px 18px; font-weight: 700; border: 1.5px solid var(--ink); margin: 0 -1.5px -1.5px 0; }
+  .chips label:hover span { background: var(--panel); }
+  .chips input:checked + span { background: var(--ink); color: #fff; }
+  .chips input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .packs-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; font-weight: 700; }
+  .packs-price .figure { font-size: clamp(3rem, 5vw, 4.5rem); }
+  .packs-art { max-width: 640px; }
+  @media (min-width: 960px) {
+    .packs-art { grid-column: 1 / span 6; }
+    .packs-say { grid-column: 8 / -1; }
+  }
+
+  .flush { column-gap: 0; }
+  .house-drop { display: grid; place-items: center; min-height: 340px; }
+  .house-drop img { height: 200px; width: auto; }
+  .house-say { padding: clamp(48px, 8vw, 128px) var(--margin); }
+  .house-say > * + * { margin-top: 1.75rem; }
+  @media (min-width: 960px) {
+    .house-drop { grid-column: span 4; }
+    .house-say { grid-column: span 8; }
+    .house-drop img { height: 300px; }
+  }
+
+  .reads { margin: 32px 0 0; padding: 0; list-style: none; border-top: 3px solid var(--ink); }
+  .reads li { border-bottom: 1px solid var(--line); }
+  .reads a { display: grid; gap: 8px; padding: 28px 0; text-decoration: none; background: linear-gradient(var(--aero), var(--aero)) bottom / 100% 0 no-repeat; transition: background-size 0.5s var(--settle), padding 0.5s var(--settle); }
+  .reads a:hover, .reads a:focus-visible { background-size: 100% 100%; padding-inline: 24px; }
+  .reads a:hover .muted, .reads a:focus-visible .muted { color: var(--ink); }
+</style>
