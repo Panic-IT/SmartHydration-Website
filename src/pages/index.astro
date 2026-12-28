@@ -168,7 +168,7 @@ const first = shopDrinks.find((d) => d.slug === 'shai')!;
 <style>
   .hero { position: relative; overflow: hidden; border-top: 1px solid var(--panel); }
   .hero-in { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: clamp(600px, calc(100svh - 81px), 960px); padding-top: clamp(24px, 3.4vw, 56px); }
-  .display { margin-left: -0.05em; pointer-events: none; font-size: min(16.4vw, 34svh); }
+  .display { margin-left: -0.05em; pointer-events: none; font-size: 15.7vw; white-space: nowrap; }
   .floor { align-items: end; row-gap: 32px; }
   .say { padding-bottom: 8px; }
   .say .lead { max-width: 20em; font-weight: 500; }
@@ -192,7 +192,7 @@ const first = shopDrinks.find((d) => d.slug === 'shai')!;
     .hero :global(.levels) { --channels: 8 !important; }
   }
   @media (max-width: 719px) {
-    .display { font-size: 27vw; }
+    .display { font-size: 27vw; white-space: normal; }
     .hero-in { min-height: calc(100svh - 73px); }
   }
   @media (min-width: 720px) {
