@@ -1,0 +1,26 @@
+---
+import Text from '../layouts/Text.astro';
+import Contact from '../components/Contact.astro';
+import Bottle from '../components/Bottle.astro';
+import { drinks } from '../data/drinks';
+const onSale = drinks.filter((d) => !d.upcoming);
+---
+<Text title="press" description="Facts, logos and product pictures from The Smart Hydration Company." lead="Facts, logos and pictures you can use.">
+  <h2>in one paragraph</h2>
+  <p>The Smart Hydration Company is a Moroccan house of drinks brands based in Casablanca. It makes water, iced teas and smart drinks that aim to be better for you than the default they replace, made in Morocco wherever possible and priced with purpose.</p>
+  <p>Write the name in full: The Smart Hydration Company. "smarthydration" is the logo only.</p>
+  <h2>the signature</h2>
+  <div class="logos"><a href="/brand/signature.png" download><span><img src="/brand/signature.png" width="1000" height="165" alt="smarthydration signature, for white grounds" /></span>Download for white grounds</a><a href="/brand/signature-white.png" download><span class="ink"><img src="/brand/signature-white.png" width="1270" height="209" alt="smarthydration signature in white" /></span>Download in white</a></div>
+  <h2>product pictures</h2>
+  <ul class="pics">{onSale.map((d) => { const image = (d.slug === 'niaama' ? d.variants[1] : d.variants[0]).image; return <li><a href={`/img/${image}-1200.webp`} download><Bottle image={image} alt="" sizes="80px" />{d.name}</a></li>; })}</ul>
+  <h2>press contact</h2>
+  <p><Contact to="press" /></p>
+</Text>
+<style>
+  .logos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+  .logos a, .pics a { font-weight: 700; }
+  .logos span { display: grid; place-items: center; height: 160px; padding: 32px; border: 1px solid var(--line); margin-bottom: 10px; }
+  .pics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px 16px; list-style: none; padding: 0; }
+  .pics li { margin: 0; } .pics :global(img) { height: 170px; width: auto; margin-bottom: 10px; }
+  @media (max-width: 560px) { .pics { grid-template-columns: 1fr 1fr; } }
+</style>

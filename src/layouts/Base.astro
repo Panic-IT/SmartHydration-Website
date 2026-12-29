@@ -1,0 +1,48 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Notice from '../components/Notice.astro';
+import { site } from '../config';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Show the note about placeholder prices and preview orders. */
+  shop?: boolean;
+  noindex?: boolean;
+}
+const { title, description, shop = false, noindex = false } = Astro.props;
+const full = title === site.name ? title : `${title} | ${site.name}`;
+---
+
+<!doctype html>
+<html lang="en" data-root="/">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#ffffff" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/brand/icon-32.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/brand/icon-180.png" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the content</a>
+    <Header />
+    {shop && <Notice />}
+    <main id="main"><slot /></main>
+    <Footer />
+    <script>
+      import { paintCount } from '../scripts/basket';
+      paintCount();
+      document.addEventListener('basket', paintCount);
+      addEventListener('storage', paintCount);
+      addEventListener('pageshow', paintCount);
+    </script>
+  </body>
+</html>

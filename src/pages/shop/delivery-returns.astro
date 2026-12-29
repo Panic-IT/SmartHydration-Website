@@ -1,0 +1,29 @@
+---
+import Text from '../../layouts/Text.astro';
+import Contact from '../../components/Contact.astro';
+import { shop } from '../../config';
+const cities = Object.entries(shop.deliveryFees);
+---
+<Text title="delivery and returns" description="Delivery across Morocco for a fixed fee per city, and what to do if something is wrong." lead={`We deliver across Morocco with ${shop.carrier}. The fee is fixed for each city, and you pay it with your order.`} shop>
+  <h2>what it costs</h2>
+  <p>One fee per order, whatever you put in it.</p>
+  <table>
+    <thead><tr><th scope="col">City</th><th scope="col">Fee</th></tr></thead>
+    <tbody>
+      {cities.map(([c, fee]) => <tr><td>{c}</td><td>{shop.currency} {fee}</td></tr>)}
+      <tr><td>Any other city or town</td><td>{shop.currency} {shop.deliveryFeeElsewhere}</td></tr>
+    </tbody>
+  </table>
+  <h2>how it works</h2>
+  <ol>
+    <li>You order in the shop and leave a phone number.</li>
+    <li>We call to confirm the order and the address.</li>
+    <li>The driver calls before arriving.</li>
+    <li>You pay in cash: the drinks and the delivery fee, together.</li>
+  </ol>
+  <h2>if something is wrong</h2>
+  <p>If a bottle is broken, or it is not what you ordered, tell the driver or contact us. We replace it or refund it, and you do not pay for the return.</p>
+  <h2>if you change your mind</h2>
+  <p>You have 7 days from delivery to send back unopened packs. In that case the cost of the return is yours. The details are in the <a href="/terms-of-sale">terms of sale</a>.</p>
+  <p>Questions about an order: <Contact to="orders" /></p>
+</Text>

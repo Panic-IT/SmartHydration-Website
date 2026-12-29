@@ -1,0 +1,12 @@
+---
+/** Filled in the browser by scripts/receipt.ts. */
+---
+<div class="receipt" data-receipt></div>
+<style>
+  .receipt { max-width: 720px; }
+  .receipt :global(ul) { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--ink); }
+  .receipt :global(li) { display: flex; justify-content: space-between; gap: 24px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .receipt :global(li span:last-child) { white-space: nowrap; font-weight: 700; }
+  .receipt :global(li.all) { border-bottom: 0; align-items: baseline; font-weight: 700; }
+  .receipt :global(li.all .figure) { font-size: 2.75rem; }
+</style>

@@ -1,0 +1,17 @@
+---
+import Text from '../layouts/Text.astro';
+import Contact from '../components/Contact.astro';
+import { shop, site } from '../config';
+---
+<Text title="terms of sale" description="The terms for orders placed in the online shop." draft>
+  <h2>who sells</h2><p>{site.name}, {site.city}. Company form, capital, registered office, trade register, tax and ICE numbers: to be completed.</p>
+  <h2>what we sell</h2><p>Drinks in packs of 12 bottles or cans of the same kind. Wright sparkling tea is sold by the single bottle. Each product page gives the size, the flavour and the price of the pack.</p>
+  <h2>prices</h2><p>Prices are in Moroccan dirhams, all taxes included. Delivery is added as a fixed fee for the city, and is paid by the client. The checkout shows the full amount before you order.</p>
+  <h2>ordering</h2><p>You choose your drinks, give a name, a phone number and an address, read these terms and accept them, then confirm. The sale is made when we confirm the order to you.</p>
+  <h2>payment</h2><p>{shop.payment.label}. You pay the drinks and the delivery fee to the driver.</p>
+  <h2>delivery</h2><p>We deliver in Morocco with {shop.carrier}. Delivery times by city: to be completed.</p>
+  <h2>changing your mind</h2><p>Under law 31-08 on consumer protection, you have 7 days from delivery to withdraw, without giving a reason. Packs must come back unopened. The cost of the return is yours. We refund you within 15 days of receiving your withdrawal.</p>
+  <h2>if a product is wrong or damaged</h2><p>We replace it or refund it, delivery included.</p>
+  <h2>complaints</h2><p><Contact to="orders" /></p>
+  <h2>law</h2><p>Moroccan law applies. Competent court: to be completed.</p>
+</Text>

@@ -1,0 +1,52 @@
+---
+import { site } from '../config';
+const cols = [
+  { name: 'drinks', links: [['/drinks', 'All drinks'], ['/drinks/whats-in-it', "What's in it"], ['/shop', 'Shop'], ['/shop/delivery-returns', 'Delivery and returns'], ['/shop/track', 'Track an order']] },
+  { name: 'the house', links: [['/house', 'Who we are'], ['/house/founder', "The founder's manifesto"], ['/careers', 'Careers'], ['/press', 'Press']] },
+  { name: 'talk to us', links: [['/contact', 'Contact'], ['/trade', 'For trade'], ['/good-to-know', 'Good to know']] },
+];
+const legal = [['/terms-of-sale', 'Terms of sale'], ['/legal', 'Legal notice'], ['/privacy', 'Privacy'], ['/cookies', 'Cookies']];
+---
+
+<footer class="wrap">
+  <img class="flow" src="/brand/flow.webp" width="1800" height="60" alt="" loading="lazy" />
+  <div class="grid top">
+    <div class="sign">
+      <img src="/brand/signature.png" width="1000" height="165" alt="smarthydration" loading="lazy" />
+      <p>{site.name}<br />{site.city}</p>
+    </div>
+    {
+      cols.map((c) => (
+        <nav aria-label={c.name}>
+          <h2>{c.name}</h2>
+          <ul class="list">{c.links.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul>
+        </nav>
+      ))
+    }
+  </div>
+  <ul class="legal small">
+    <li>© {new Date().getFullYear()} {site.name}</li>
+    {legal.map(([href, label]) => <li><a href={href}>{label}</a></li>)}
+  </ul>
+</footer>
+
+<style>
+  footer { padding-block: 40px 32px; }
+  .flow { width: 100%; height: clamp(18px, 3.3vw, 48px); margin-bottom: 48px; }
+  .top { row-gap: 48px; }
+  .sign img { width: 220px; height: auto; margin-bottom: 24px; }
+  h2 { font-size: 1.25rem; letter-spacing: -0.02em; margin-bottom: 14px; }
+  .list, .legal { list-style: none; margin: 0; padding: 0; }
+  .list a { display: inline-block; padding-block: 6px; }
+  a { text-decoration-color: transparent; text-decoration-line: underline; }
+  a:hover { text-decoration-color: currentColor; }
+  .legal { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line); }
+  @media (min-width: 720px) {
+    .top > * { grid-column: span 4; }
+    .sign { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1100px) {
+    .sign { grid-column: span 6; }
+    .top > nav { grid-column: span 2; }
+  }
+</style>

@@ -1,0 +1,14 @@
+---
+import { shop } from '../config';
+const live = Boolean(import.meta.env.PUBLIC_ORDER_ENDPOINT);
+const parts = [
+  shop.pricesArePlaceholders && 'Prices and delivery fees are placeholders.',
+  !live && 'The shop is not open yet, so orders are not sent.',
+].filter(Boolean);
+---
+
+{parts.length > 0 && <p class="wrap notice small">{parts.join(' ')}</p>}
+
+<style>
+  .notice { padding-block: 12px; background: var(--panel); font-weight: 600; }
+</style>

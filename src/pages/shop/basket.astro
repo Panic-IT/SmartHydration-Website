@@ -1,0 +1,112 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Your basket" description="The drinks you are about to order." shop noindex>
+  <div class="wrap page-head"><h1 class="xl">your basket</h1></div>
+  <div class="wrap grid body">
+    <div class="empty" data-empty hidden>
+      <p class="md">Nothing in here yet.</p>
+      <p><a class="btn" href="/shop">Go to the shop</a></p>
+    </div>
+    <ul class="lines" data-lines></ul>
+    <aside class="aero" data-sum hidden>
+      <dl><dt>Drinks</dt><dd class="figure" data-total></dd></dl>
+      <p>Delivery is a fixed fee for your city. You see it at checkout, before you order.</p>
+      <p><a class="btn" href="/shop/checkout">Go to checkout</a></p>
+      <p><a href="/shop">Keep shopping</a></p>
+    </aside>
+    <noscript><p>The basket needs JavaScript to work.</p></noscript>
+  </div>
+</Base>
+
+<script>
+  import { catalogue, goodsTotal, lines, money, set, url } from '../../scripts/basket';
+  const list = document.querySelector<HTMLElement>('[data-lines]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  const sum = document.querySelector<HTMLElement>('[data-sum]')!;
+
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]) => {
+    const n = Object.assign(document.createElement(tag), props);
+    n.append(...kids);
+    return n;
+  };
+
+  function render(focus?: { id: string; step: string }) {
+    const now = lines();
+    empty.hidden = now.length > 0;
+    sum.hidden = now.length === 0;
+    list.hidden = now.length === 0;
+    document.querySelector('[data-total]')!.textContent = money(goodsTotal());
+    list.replaceChildren(
+      ...now.map(({ id, qty }) => {
+        const item = catalogue.get(id)!;
+        const [, , w, h] = item.size;
+        const step = (n: number, text: string, label: string) => {
+          const b = el('button', { type: 'button', textContent: text, ariaLabel: `${label}: ${item.name} ${item.detail}` });
+          b.dataset.step = String(n);
+          return b;
+        };
+        const box = el('div', { className: 'qty' }, step(-1, '−', 'One less'), el('output', { textContent: String(qty) }), step(1, '+', 'One more'));
+        const remove = el('button', { type: 'button', className: 'remove', textContent: 'Remove', ariaLabel: `Remove ${item.name} ${item.detail}` });
+        const li = el(
+          'li',
+          {},
+          el('img', { src: url(`img/${item.image}-600.webp`), alt: '', width: w, height: h }),
+          el('div', { className: 'what' }, el('h2', {}, el('a', { href: url(`drinks/${item.slug}/`), textContent: item.name })), el('p', { textContent: item.detail }), el('p', { className: 'muted small', textContent: `${money(item.price)} each` })),
+          box,
+          el('p', { className: 'sub figure', textContent: money(item.price * qty) }),
+          remove,
+        );
+        li.dataset.id = id;
+        return li;
+      }),
+    );
+    if (focus) {
+      const row = [...list.children].find((r) => (r as HTMLElement).dataset.id === focus.id);
+      (row?.querySelector<HTMLElement>(`[data-step="${focus.step}"]`) ?? (now.length ? list.querySelector<HTMLElement>('button') : empty.querySelector('a')))?.focus();
+    }
+  }
+  list.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button');
+    const id = b?.closest('li')?.dataset.id;
+    if (!b || !id) return;
+    const qty = lines().find((l) => l.id === id)?.qty ?? 0;
+    set(id, b.dataset.step ? qty + Number(b.dataset.step) : 0);
+    render({ id, step: b.dataset.step ?? '1' });
+  });
+  render();
+  addEventListener('storage', () => render());
+  addEventListener('pageshow', () => render());
+</script>
+
+<style>
+  .page-head { padding-bottom: 32px; }
+  .body { padding-bottom: 120px; row-gap: 48px; align-items: start; }
+  .empty > * + * { margin-top: 1.5rem; }
+  .lines { margin: 0; padding: 0; list-style: none; border-top: 3px solid var(--ink); }
+  .lines :global(li) { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px 20px; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .lines :global(img) { height: 120px; width: 64px; object-fit: contain; grid-row: span 2; }
+  .lines :global(.what) { grid-column: 2 / -1; }
+  .lines :global(h2) { font-size: 1.5rem; margin-bottom: 4px; }
+  .lines :global(h2 a) { text-decoration: none; }
+  .lines :global(.sub) { font-size: 1.625rem; text-align: right; }
+  .lines :global(.qty) { grid-column: 2; justify-self: start; }
+  .lines :global(.remove) { grid-column: 2 / -1; justify-self: start; border: 0; background: none; padding: 6px 0; text-decoration: underline; }
+  aside { padding: 32px; }
+  aside > * + * { margin-top: 1.25rem; }
+  dt { font-weight: 700; }
+  dd { font-size: 3.25rem; margin-top: 8px; }
+  .btn { width: 100%; }
+  .empty .btn { width: auto; }
+  @media (min-width: 720px) {
+    .lines :global(li) { grid-template-columns: 80px 1fr auto 130px; }
+    .lines :global(.what) { grid-column: 2; }
+    .lines :global(.qty) { grid-column: 3; }
+    .lines :global(.remove) { grid-column: 3; justify-self: center; }
+    .lines :global(img) { width: 80px; }
+  }
+  @media (min-width: 1100px) {
+    .lines { grid-column: span 8; }
+    aside { grid-column: 9 / -1; position: sticky; top: 112px; }
+  }
+</style>

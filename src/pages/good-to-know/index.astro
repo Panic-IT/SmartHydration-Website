@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+const reads = [
+  { href: '/good-to-know/sugar', t: 'how much sugar is in it', d: 'Two numbers from the label give you the teaspoons in the whole bottle.' },
+  { href: '/good-to-know/electrolytes', t: 'what electrolytes do', d: 'Sodium, potassium, magnesium and calcium: what each is for, and when you lose more of them.' },
+  { href: '/good-to-know/reading-a-label', t: 'how to read a label', d: 'Five lines that tell you nearly everything about a drink.' },
+];
+---
+<Base title="Good to know" description="Plain answers about sugar, electrolytes and drinks labels.">
+  <header class="wrap page-head"><h1 class="xl">good to know</h1><p class="lead">Plain answers to the questions people ask about what they drink. Every number has its source.</p></header>
+  <div class="tiles">
+    {reads.map((r, i) => (
+      <a href={r.href} class:list={[['aero', 'panel', 'ink on-ink'][i]]}>
+        <h2 class="lg">{r.t}</h2><p>{r.d}</p>
+      </a>
+    ))}
+  </div>
+  <p class="wrap more"><a class="link" href="/drinks/whats-in-it">What's in our own drinks</a></p>
+</Base>
+<style>
+  .tiles { display: grid; }
+  .tiles a { display: flex; flex-direction: column; justify-content: space-between; gap: 72px; min-height: 340px; padding: 32px var(--margin); text-decoration: none; }
+  .tiles a:hover h2 { text-decoration: underline; text-decoration-thickness: 4px; }
+  .tiles p { max-width: 26em; }
+  .more { padding-block: 48px 96px; }
+  @media (min-width: 960px) { .tiles { grid-template-columns: 5fr 4fr 3fr; } .tiles a { min-height: 460px; padding: 40px; } .tiles a:first-child { padding-left: var(--margin); } }
+</style>

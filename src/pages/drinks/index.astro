@@ -1,0 +1,63 @@
+---
+import Base from '../../layouts/Base.astro';
+import Bottle from '../../components/Bottle.astro';
+import { groups, inGroup, sellable, sizeOf } from '../../data/drinks';
+---
+
+<Base title="Our drinks" description="Waters, iced teas and smart drinks from The Smart Hydration Company: what each one is, and what it does.">
+  <header class="wrap page-head">
+    <h1 class="xl">our drinks</h1>
+    <p class="lead">Each one says what it is and what it does. Start with the bottle, or <a href="/drinks/whats-in-it">compare what's in them</a>.</p>
+  </header>
+  {
+    groups.map((g, i) => (
+      <section id={g.id} class:list={['group', i % 2 === 0 ? 'aero' : 'panel']}>
+        <div class="wrap grid">
+          <div class="say">
+            <h2 class="lg">{g.name}</h2>
+            <p>{g.line}</p>
+          </div>
+          <ul class="shelf">
+            {inGroup(g.id).map((d) => (
+              <li class:list={[d.slug === 'niaama' && 'family']}>
+                <a href={`/drinks/${d.slug}`}>
+                  <span class="stand" style={`--s:${d.slug === 'niaama' ? 1 : d.scale}`}>
+                    <Bottle image={d.slug === 'niaama' ? 'niaama-family' : d.variants[0].image} alt="" sizes={d.slug === 'niaama' ? '460px' : '180px'} eager={i === 0} name={d.slug === 'niaama' ? undefined : `drink-${d.slug}`} />
+                  </span>
+                  <strong class="md">{d.name}</strong>
+                  <span>{d.what}</span>
+                  <span class="small">
+                    {d.upcoming ? `Coming in ${d.upcoming}` : `${d.allSizes ? `${d.allSizes.length} sizes` : d.variants.length > 1 ? `${d.variants.length} ${d.variantLabel}s` : sizeOf(d, d.variants[0])}${sellable(d) ? '' : ', not sold online'}`}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))
+  }
+</Base>
+
+<style>
+  .group { padding-block: clamp(48px, 6vw, 88px); }
+  .grid { row-gap: 40px; }
+  .say p { margin-top: 12px; max-width: 20em; }
+  .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 48px var(--gutter); margin: 0; padding: 0; }
+  .shelf a { display: flex; flex-direction: column; gap: 6px; text-decoration: none; }
+  .shelf strong { font-weight: 700; }
+  .shelf a:hover strong { text-decoration: underline; text-decoration-thickness: 3px; }
+  .stand { height: 340px; display: flex; align-items: flex-end; border-bottom: 3px solid var(--ink); margin-bottom: 12px; }
+  .stand :global(.bottle) { height: calc(var(--s) * 100%); width: auto; max-width: 88%; object-fit: contain; object-position: left bottom; transition: transform 0.5s var(--settle); }
+  a:hover .stand :global(.bottle) { transform: translateX(10px); }
+  .family { grid-column: 1 / -1; }
+  @media (max-width: 719px) {
+    .shelf { grid-template-columns: 1fr 1fr; }
+    .stand { height: 260px; }
+  }
+  @media (min-width: 960px) {
+    .say { grid-column: span 3; }
+    .shelf { grid-column: 4 / -1; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .family { grid-column: span 3; }
+  }
+</style>
