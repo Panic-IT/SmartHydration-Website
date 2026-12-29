@@ -85,7 +85,7 @@ const first = shopDrinks.find((d) => d.slug === 'shai')!;
   </section>
 
   <section class="house grid flush">
-    <div class="house-drop ink"><img src="/brand/droplet-white.webp" width="507" height="600" alt="" loading="lazy" /></div>
+    <div class="house-drop aero"><img src="/brand/droplet-white.webp" width="507" height="600" alt="" loading="lazy" /></div>
     <div class="house-say panel">
       <h2 class="xl">made here. made better.</h2>
       <p class="lead">You pay for quality, identity, and the consideration that went into making it fit your life. You do not pay for the mountain on the label or the port the bottle came through.</p>
@@ -168,7 +168,7 @@ const first = shopDrinks.find((d) => d.slug === 'shai')!;
 <style>
   .hero { position: relative; overflow: hidden; border-top: 1px solid var(--panel); }
   .hero-in { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: clamp(600px, calc(100svh - 81px), 960px); padding-top: clamp(24px, 3.4vw, 56px); }
-  .display { margin-left: -0.05em; pointer-events: none; font-size: 15.7vw; white-space: nowrap; }
+  .display { margin-left: -0.05em; pointer-events: none; font-size: 14.6vw; white-space: nowrap; }
   .floor { align-items: end; row-gap: 32px; }
   .say { padding-bottom: 8px; }
   .say .lead { max-width: 20em; font-weight: 500; }
@@ -192,7 +192,7 @@ const first = shopDrinks.find((d) => d.slug === 'shai')!;
     .hero :global(.levels) { --channels: 8 !important; }
   }
   @media (max-width: 719px) {
-    .display { font-size: 27vw; white-space: normal; }
+    .display { font-size: 25vw; white-space: normal; }
     .hero-in { min-height: calc(100svh - 73px); }
   }
   @media (min-width: 720px) {
@@ -229,10 +229,10 @@ const first = shopDrinks.find((d) => d.slug === 'shai')!;
   .packs { overflow: hidden; }
   .packs .grid { align-items: center; row-gap: 48px; padding-block: clamp(56px, 7vw, 112px); }
   .packs-say > * + * { margin-top: 1.5rem; }
-  .chips { display: flex; flex-wrap: wrap; gap: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chips label { position: relative; cursor: pointer; }
   .chips input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-  .chips span { display: block; padding: 12px 18px; font-weight: 700; border: 1.5px solid var(--ink); margin: 0 -1.5px -1.5px 0; }
+  .chips span { display: block; padding: 12px 18px; font-weight: 700; border: 1.5px solid var(--ink); border-radius: var(--round); }
   .chips label:hover span { background: var(--panel); }
   .chips input:checked + span { background: var(--ink); color: #fff; }
   .chips input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }

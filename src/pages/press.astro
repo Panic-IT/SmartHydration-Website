@@ -10,7 +10,7 @@ const onSale = drinks.filter((d) => !d.upcoming);
   <p>The Smart Hydration Company is a Moroccan house of drinks brands based in Casablanca. It makes water, iced teas and smart drinks that aim to be better for you than the default they replace, made in Morocco wherever possible and priced with purpose.</p>
   <p>Write the name in full: The Smart Hydration Company. "smarthydration" is the logo only.</p>
   <h2>the signature</h2>
-  <div class="logos"><a href="/brand/signature.png" download><span><img src="/brand/signature.png" width="1270" height="209" alt="smarthydration signature, for white grounds" /></span>Download for white grounds</a><a href="/brand/signature-white.png" download><span class="ink"><img src="/brand/signature-white.png" width="1270" height="209" alt="smarthydration signature in white" /></span>Download in white</a></div>
+  <div class="logos"><a href="/brand/signature.png" download><span><img src="/brand/signature.png" width="1000" height="165" alt="smarthydration signature, for white grounds" /></span>Download for white grounds</a><a href="/brand/signature-white.png" download><span class="ink"><img src="/brand/signature-white.png" width="1270" height="209" alt="smarthydration signature in white" /></span>Download in white</a></div>
   <h2>product pictures</h2>
   <ul class="pics">{onSale.map((d) => { const image = (d.slug === 'niaama' ? d.variants[1] : d.variants[0]).image; return <li><a href={`/img/${image}-1200.webp`} download><Bottle image={image} alt="" sizes="80px" />{d.name}</a></li>; })}</ul>
   <h2>press contact</h2>

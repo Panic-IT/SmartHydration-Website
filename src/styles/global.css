@@ -1,13 +1,13 @@
 @font-face {
-  font-family: 'Nunito Sans';
-  src: url('@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal.woff2') format('woff2');
-  font-weight: 200 1000;
+  font-family: 'Figtree';
+  src: url('@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 900;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Nunito';
-  src: url('@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2');
-  font-weight: 200 1000;
+  font-family: 'Quicksand';
+  src: url('@fontsource-variable/quicksand/files/quicksand-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
   font-display: swap;
 }
 
@@ -15,15 +15,17 @@
   /* Palette: canvas 55-60%, aero 30-35%, space cadet 10-15%. */
   --canvas: #ffffff;
   --aero: #71bfea;
-  --ink: #25245c;
+  --ink: #102c63;
   --panel: #e3f2fb;
-  --muted: #5c5b86;
-  --line: #c9d3e4;
+  --muted: #4a5f8c;
+  --line: #c9d6e8;
 
   --margin: 16px;
   --gutter: 16px;
-  --text: 'Nunito Sans', system-ui, sans-serif;
-  --figure: 'Nunito', 'Nunito Sans', system-ui, sans-serif;
+  --text: 'Figtree', system-ui, sans-serif;
+  --title: 'Quicksand', 'Figtree', system-ui, sans-serif;
+
+  --round: 12px;
 
   --t-display: clamp(3.75rem, 13.6vw, 14rem);
   --t-xl: clamp(2.75rem, 6.4vw, 6rem);
@@ -62,19 +64,20 @@ button { cursor: pointer; }
 .on-ink :focus-visible { outline-color: #fff; }
 
 h1, h2, h3, .display, .xl, .lg {
+  font-family: var(--title);
   font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 0.98;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
   text-wrap: balance;
 }
-.display { font-size: var(--t-display); letter-spacing: -0.055em; line-height: 0.86; }
+.display { font-size: var(--t-display); letter-spacing: -0.035em; line-height: 0.92; }
 .xl { font-size: var(--t-xl); }
 .lg { font-size: var(--t-lg); line-height: 1.04; }
 .md { font-size: var(--t-md); line-height: 1.35; letter-spacing: -0.015em; }
 .lead { font-size: clamp(1.1875rem, 1.6vw, 1.4375rem); line-height: 1.45; font-weight: 350; max-width: 34em; }
 .small { font-size: 0.9375rem; }
 .muted { color: var(--muted); }
-.figure { font-family: var(--figure); font-weight: 600; letter-spacing: -0.04em; line-height: 0.9; font-variant-numeric: lining-nums; }
+.figure { font-family: var(--title); font-weight: 600; letter-spacing: -0.02em; line-height: 0.9; font-variant-numeric: lining-nums; }
 
 .wrap { padding-inline: var(--margin); }
 .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
@@ -93,6 +96,7 @@ h1, h2, h3, .display, .xl, .lg {
   min-height: 56px;
   padding: 12px 28px;
   border: 0;
+  border-radius: var(--round);
   text-decoration: none;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -117,13 +121,14 @@ h1, h2, h3, .display, .xl, .lg {
   padding: 12px 14px;
   background: #fff;
   border: 1.5px solid var(--ink);
+  border-radius: var(--round);
 }
 .field [aria-invalid='true'] { background: var(--panel); border-width: 3px; }
 .field .error { font-weight: 700; }
-.select { appearance: none; padding-right: 40px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2325245c' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") right 14px center / 12px no-repeat; }
+.select { appearance: none; padding-right: 40px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23102c63' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") right 14px center / 12px no-repeat; }
 
 /* Quantity */
-.qty { display: inline-grid; grid-template-columns: 48px 44px 48px; align-items: center; border: 1.5px solid var(--ink); background: #fff; }
+.qty { display: inline-grid; grid-template-columns: 48px 44px 48px; align-items: center; border: 1.5px solid var(--ink); border-radius: var(--round); background: #fff; overflow: hidden; }
 .qty button { height: 53px; border: 0; background: none; font-size: 1.375rem; line-height: 1; }
 .qty button:hover { background: var(--panel); }
 .qty output { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
