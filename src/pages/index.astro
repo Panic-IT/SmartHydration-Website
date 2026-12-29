@@ -22,6 +22,9 @@ const slides = [
   { tab: 'wright', tone: 'panel', title: 'all the bubbles, no alcohol', text: 'Sparkling tea in a 750 ml bottle, sold one by one.', href: '/drinks/wright', go: 'Explore wright', art: [{ image: 'wright-key-west', s: 1 }] },
 ];
 
+/** Three moving rows, each with every drink, starting in a different place. */
+const rows = [0, 3, 6].map((k) => [...lineup.slice(k), ...lineup.slice(0, k)]);
+
 const stories = [
   { href: '/good-to-know/sugar', title: 'how much sugar is in it', text: 'Work it out for any bottle, in teaspoons.', tone: 'aero', image: 'twistea-peach' },
   { href: '/good-to-know/electrolytes', title: 'what electrolytes do', text: 'Four minerals, and when you need more of them.', tone: 'ink', image: 'lyte-blue-breeze' },
@@ -30,7 +33,7 @@ const stories = [
 ---
 
 <Base title={site.name} description="Water, iced teas and smart drinks from The Smart Hydration Company. Smarter hydration, designed for real life, priced with purpose.">
-  <section class="hero">
+  <section class="hero" data-ground="canvas">
     <div class="wrap say">
       <h1 class="display">drink smarter</h1>
       <p class="lead">{site.promise}</p>
@@ -67,38 +70,43 @@ const stories = [
     </div>
   </section>
 
-  <section class="section wrap grid intro">
+  <section class="wrap intro" data-ground="aero">
     <h2 class="lg">We make better-for-you drinks in Morocco, wherever they can be made here, and price them with purpose.</h2>
     <p><a class="btn" href="/house">Discover the house</a></p>
   </section>
 
-  <section class="wrap team">
-    <h2 class="xl">say hello to the drinks</h2>
-    <ul class="cards">
-      {
-        lineup.map((d) => (
-          <li>
-            <a href={`/drinks/${d.slug}`}>
-              <span class="stand" style={`--s:${0.35 + d.scale * 0.65}`}><Bottle image={pick(d).image} alt="" sizes="(min-width: 960px) 180px, 34vw" name={`drink-${d.slug}`} /></span>
-              <strong class="md">{d.name}</strong>
-              <span>{d.kind}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-    <p class="after"><a class="link" href="/drinks/whats-in-it">See what's in every drink</a></p>
+  <section class="team" data-ground="canvas" data-rows>
+    <h2 class="display steps"><span>say hello</span> <span>to the drinks</span></h2>
+    {
+      rows.map((row, r) => (
+        <div class="row" style={`--r:${r}`} aria-hidden={r > 0 ? 'true' : undefined}>
+          {[0, 1].map((copy) => (
+            <ul aria-hidden={copy > 0 ? 'true' : undefined}>
+              {row.map((d) => (
+                <li>
+                  <a href={`/drinks/${d.slug}`} tabindex={r + copy > 0 ? -1 : undefined}>
+                    <span class="disc"><Bottle image={pick(d).image} alt="" sizes="120px" name={r + copy === 0 ? `drink-${d.slug}` : undefined} /></span>
+                    <span class="big">{d.name}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      ))
+    }
+    <p class="wrap after"><a class="btn" href="/drinks">Meet them all</a><button class="hold" type="button" data-hold aria-pressed="false">Pause the rows</button></p>
   </section>
 
-  <section class="purpose">
+  <section class="purpose" data-ground="canvas">
     <Levels level={0.5} start={[0.1, 0.78, 0.3, 1, 0.52, 0.06, 0.86, 0.38, 0.94, 0.16, 0.66, 0.26]} />
     <div class="wrap">
-      <h2 class="xl">smarter hydration, the everyday choice in Morocco</h2>
+      <h2 class="display steps"><span>smarter hydration,</span> <span>the everyday choice</span> <span>in Morocco</span></h2>
       <p><a class="btn" href="/house/founder">Read the founder's manifesto</a></p>
     </div>
   </section>
 
-  <section class="section wrap">
+  <section class="section wrap know" data-ground="panel">
     <h2 class="xl">good to know</h2>
     <ul class="stories">
       {
@@ -115,7 +123,7 @@ const stories = [
     </ul>
   </section>
 
-  <section class="packs aero" data-packs>
+  <section class="packs" data-packs data-ground="aero">
     <div class="wrap grid">
       <div class="packs-art">
         <Pack pack={12} cap={first.variants[0].cap} container={first.container} />
@@ -145,7 +153,7 @@ const stories = [
     </div>
   </section>
 
-  <section class="join">
+  <section class="join wrap" data-ground="canvas">
     <a class="panel" href="/careers"><h2 class="xl">work with us</h2><p class="lead">We look for people who solve things here instead of copying what is done elsewhere.</p><span class="link">See careers</span></a>
     <a class="ink on-ink" href="/trade"><h2 class="xl">stock our drinks</h2><p class="lead">For shops, cafés, restaurants, hotels, gyms and offices. The full range on one account.</p><span class="link">Go to trade</span></a>
   </section>
@@ -158,6 +166,22 @@ const stories = [
   document.querySelectorAll<HTMLElement>('.levels').forEach((el) => levels(el));
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* The page changes colour with the section in the middle of the screen. */
+  const main = document.querySelector<HTMLElement>('main')!;
+  const middle = new IntersectionObserver(
+    (seen) => seen.forEach((e) => e.isIntersecting && (main.dataset.now = (e.target as HTMLElement).dataset.ground)),
+    { rootMargin: '-50% 0px -50% 0px' },
+  );
+  document.querySelectorAll('[data-ground]').forEach((el) => middle.observe(el));
+
+  const rows = document.querySelector<HTMLElement>('[data-rows]')!;
+  const hold = rows.querySelector<HTMLButtonElement>('[data-hold]')!;
+  hold.hidden = reduced;
+  hold.addEventListener('click', () => {
+    const held = rows.classList.toggle('held');
+    hold.setAttribute('aria-pressed', String(held));
+  });
 
   /* Slides. The bar under each word fills like a glass; when it is full, the next slide rises. */
   const root = document.querySelector<HTMLElement>('[data-show]')!;
@@ -249,13 +273,22 @@ const stories = [
 </script>
 
 <style>
+  :global(main) { background: var(--canvas); transition: background-color 0.9s ease; }
+  :global(main[data-now='aero']) { background: var(--aero); }
+  :global(main[data-now='panel']) { background: var(--panel); }
+  .steps { font-size: clamp(2.75rem, 8.4vw, 9rem); line-height: 1; }
+  .steps span { display: block; width: fit-content; }
+  .steps span:nth-child(2) { margin-left: 1.1em; }
+  .steps span:nth-child(3) { margin-left: 0.4em; }
+
   .hero { display: flex; flex-direction: column; min-height: clamp(620px, calc(100svh - 80px), 980px); }
   .say { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 40px; padding-block: clamp(12px, 1.6vw, 28px) clamp(20px, 2.4vw, 36px); }
   .say .display { font-size: clamp(3.25rem, 9.4vw, 10.5rem); margin-left: -0.04em; white-space: nowrap; }
   .say .lead { max-width: 17em; font-weight: 500; padding-bottom: 0.4em; }
   .show { flex: 1; display: flex; flex-direction: column; }
-  .slides { flex: 1; display: grid; overflow: hidden; touch-action: pan-y; }
-  .slide { grid-area: 1 / 1; display: grid; gap: 24px; padding: 36px var(--margin) 0; visibility: hidden; clip-path: inset(100% 0 0); }
+  .slides { flex: 1; display: grid; overflow: hidden; touch-action: pan-y; margin-inline: var(--edge); border-radius: var(--big); }
+  .hero, .join { --edge: clamp(8px, 1.6vw, 24px); --big: clamp(18px, 2vw, 28px); }
+  .slide { grid-area: 1 / 1; display: grid; gap: 24px; padding: 36px calc(var(--margin) - var(--edge)) 0; visibility: hidden; clip-path: inset(100% 0 0); }
   .slide.was { visibility: visible; clip-path: inset(0); }
   .slide.on { z-index: 2; visibility: visible; clip-path: inset(0); transition: clip-path 0.95s var(--settle); }
   .words > * + * { margin-top: 1.25rem; }
@@ -304,41 +337,64 @@ const stories = [
     .twelve :global(.pack) { width: 100%; height: auto; max-width: 620px; }
   }
 
-  .intro { align-items: end; row-gap: 32px; }
-  @media (min-width: 960px) {
-    .intro h2 { grid-column: span 8; }
-    .intro p { grid-column: 10 / -1; justify-self: end; }
-  }
+  .intro { display: grid; justify-items: center; align-content: center; gap: 36px; min-height: 74svh; padding-block: clamp(80px, 11vw, 176px); text-align: center; }
+  .intro h2 { font-size: clamp(2rem, 4.4vw, 4.25rem); max-width: 17em; line-height: 1.1; }
 
-  .team { padding-bottom: clamp(64px, 9vw, 136px); }
-  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); margin: 40px 0 0; padding: 0; list-style: none; }
-  .cards a { display: flex; flex-direction: column; height: 100%; padding: 24px 16px 20px; text-decoration: none; border-radius: var(--round); background: linear-gradient(var(--aero), var(--aero)) bottom / 100% 0 no-repeat var(--panel); transition: background-size 0.6s var(--settle); }
-  .cards a:hover, .cards a:focus-visible { background-size: 100% 100%; }
-  .cards strong { font-family: var(--title); font-weight: 600; margin-top: 20px; line-height: 1.15; }
-  .stand { display: flex; align-items: flex-end; justify-content: center; height: clamp(190px, 25vw, 340px); }
-  .stand :global(.bottle) { height: calc(var(--s) * 100%); width: auto; max-width: 90%; object-fit: contain; object-position: bottom; transition: transform 0.6s var(--settle); }
-  .cards a:hover .stand :global(.bottle) { transform: translateY(-12px) rotate(-3deg); }
-  .after { margin-top: 32px; }
-  @media (min-width: 960px) {
-    .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .cards a { padding: 32px 24px 24px; }
+  .team { padding-block: clamp(72px, 10vw, 152px); overflow: hidden; }
+  .team .steps { padding-inline: var(--margin); margin-bottom: clamp(32px, 4vw, 64px); }
+  .row { display: flex; width: max-content; }
+  .row ul { display: flex; margin: 0; padding: 0; list-style: none; flex: none; }
+  .row a { display: flex; align-items: center; gap: clamp(14px, 2vw, 32px); padding: 10px clamp(14px, 2vw, 32px) 10px 0; text-decoration: none; }
+  .disc { display: grid; place-items: center; width: clamp(92px, 11vw, 168px); aspect-ratio: 1; border-radius: 50%; background: linear-gradient(var(--aero), var(--aero)) bottom / 100% 0 no-repeat var(--panel); transition: background-size 0.6s var(--settle); }
+  .disc :global(.bottle) { height: clamp(78px, 9.6vw, 146px); width: 70%; object-fit: contain; transition: transform 0.6s var(--settle); }
+  .big { font-family: var(--title); font-weight: 600; font-size: clamp(2.25rem, 5.4vw, 5.5rem); letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap; }
+  .row a:hover .disc, .row a:focus-visible .disc { background-size: 100% 100%; }
+  .row a:hover .disc :global(.bottle), .row a:focus-visible .disc :global(.bottle) { transform: scale(1.16) rotate(-6deg); }
+  .row a:focus-visible { outline-offset: -4px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .row { animation: drift calc(70s + var(--r) * 12s) linear infinite; }
+    .row:nth-of-type(even) { animation-direction: reverse; }
+    .row:hover, .row:focus-within, .held .row { animation-play-state: paused; }
+    @keyframes drift { to { transform: translateX(-50%); } }
   }
+  @media (prefers-reduced-motion: reduce) {
+    .row { width: auto; }
+    .row[aria-hidden], .row ul[aria-hidden] { display: none; }
+    .row ul { flex-wrap: wrap; flex: 1; padding-inline: var(--margin); }
+  }
+  .after { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: clamp(32px, 4vw, 56px); }
+  .hold { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
 
-  .purpose { position: relative; border-top: 1px solid var(--panel); }
+  .purpose { position: relative; }
   .purpose .wrap { position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 48px; min-height: clamp(480px, 78svh, 760px); padding-block: clamp(48px, 6vw, 88px); }
-  .purpose h2 { max-width: 12em; }
   @media (max-width: 1099px) { .purpose :global(.levels) { --channels: 8 !important; } }
 
   .stories { display: grid; gap: 48px var(--gutter); margin: 40px 0 0; padding: 0; list-style: none; }
   .stories a { display: grid; gap: 12px; text-decoration: none; }
-  .stories a:hover strong, .cards a:focus-visible strong { text-decoration: underline; text-decoration-thickness: 3px; }
+  .stories a:hover strong { text-decoration: underline; text-decoration-thickness: 3px; }
   .pic { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--round); margin-bottom: 8px; }
   /* Close enough to read the label. */
   .pic :global(.bottle) { width: 62%; height: auto; margin: -22% auto 0; transition: transform 0.9s var(--settle); }
   .stories a:hover .pic :global(.bottle) { transform: translateY(-6%); }
-  @media (min-width: 960px) { .stories { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .stories .pic { border-radius: 24px; }
+  .know .aero { background: var(--aero); }
+  .know .pic.panel { background: #fff; }
+  @media (min-width: 960px) {
+    .stories { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: 72px; }
+    .stories li:nth-child(2) { transform: translateY(72px); }
+    .pic { aspect-ratio: 4 / 5; }
+    .pic :global(.bottle) { width: 78%; }
+  }
+  @media (max-width: 959px) {
+    .stories { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--margin) * -1); padding-inline: var(--margin); scroll-padding-inline: var(--margin); scrollbar-width: none; }
+    .stories li { flex: 0 0 min(80%, 420px); scroll-snap-align: start; }
+    .pic { aspect-ratio: 4 / 5; }
+    .pic :global(.bottle) { width: 78%; }
+  }
 
   .packs { overflow: hidden; }
+  .packs .btn:hover, .packs .btn:focus-visible { background-image: linear-gradient(#fff, #fff); }
+  .intro .btn:hover, .intro .btn:focus-visible { background-image: linear-gradient(#fff, #fff); }
   .packs .grid { align-items: center; row-gap: 48px; padding-block: clamp(56px, 7vw, 112px); }
   .packs-say > * + * { margin-top: 1.5rem; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -356,8 +412,8 @@ const stories = [
     .packs-say { grid-column: 8 / -1; }
   }
 
-  .join { display: grid; }
-  .join a { display: flex; flex-direction: column; gap: 1.5rem; padding: clamp(48px, 7vw, 112px) var(--margin); text-decoration: none; }
+  .join.join { display: grid; gap: var(--edge); padding: var(--edge) var(--edge) clamp(48px, 6vw, 96px); }
+  .join a { border-radius: var(--big); display: flex; flex-direction: column; gap: 1.5rem; padding: clamp(48px, 7vw, 112px) var(--margin); text-decoration: none; }
   .join .link { margin-top: auto; text-decoration: underline; }
   .join a:hover .link { text-decoration-thickness: 3px; }
   @media (min-width: 960px) { .join { grid-template-columns: 1fr 1fr; } }

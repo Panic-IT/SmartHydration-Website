@@ -181,6 +181,7 @@ const within = (n: Item) => !!current(n.href) || !!n.links?.some(([href]) => her
     gap: 32px;
     height: 80px;
     background: #fff;
+    border-radius: 0 0 20px 20px;
     view-transition-name: header;
   }
   .signature { margin-right: auto; }
@@ -210,6 +211,7 @@ const within = (n: Item) => !!current(n.href) || !!n.links?.some(([href]) => her
       inset: 100% 0 auto;
       padding: 32px var(--margin) 40px;
       background: var(--panel);
+      border-radius: 0 0 28px 28px;
       clip-path: inset(0 0 100%);
       visibility: hidden;
       transition: clip-path 0.4s var(--settle), visibility 0s 0.4s;
