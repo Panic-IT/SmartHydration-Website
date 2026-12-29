@@ -8,50 +8,111 @@ import { shop, site } from '../config';
 
 const order = ['niaama', 'twistea', 'shai', 'sultan-iced-tea', 'sultan-soda-tea', 'lyte', 'coco', 'wright'];
 const lineup = order.map((s) => drinks.find((d) => d.slug === s)!);
-const heroVariant: Record<string, number> = { niaama: 1, 'sultan-iced-tea': 0 };
+const heroVariant: Record<string, number> = { niaama: 1 };
 const pick = (d: Drink) => d.variants[heroVariant[d.slug] ?? 0];
 const first = shopDrinks.find((d) => d.slug === 'shai')!;
+const all = (slug: string) => drinks.find((d) => d.slug === slug)!.variants.map((v) => v.image);
+
+/** The opening slides, in order. `tab` is the word shown under them. */
+const slides = [
+  { tab: 'the drinks', tone: 'aero', title: 'eight drinks, one house', text: 'Water, iced teas and smart drinks, all held to one standard.', href: '/drinks', go: 'Meet the drinks', art: lineup.map((d) => ({ image: pick(d).image, s: d.scale })) },
+  { tab: 'shai', tone: 'panel', title: 'brewed from real tea leaves', text: 'No extracts, no colouring. 49 kcal in a 500 ml bottle.', href: '/drinks/shai', go: 'Explore shai', art: all('shai').map((image) => ({ image, s: 0.96 })) },
+  { tab: 'lyte', tone: 'ink on-ink', title: 'put back what you sweat out', text: 'A hydration drink with electrolytes, in four flavours.', href: '/drinks/lyte', go: 'Explore lyte', art: all('lyte').map((image) => ({ image, s: 0.96 })) },
+  { tab: 'the shop', tone: 'aero', title: 'twelve at a time, to your door', text: 'Delivered across Morocco. You pay the driver when it arrives.', href: '/shop', go: 'Order a pack' },
+  { tab: 'wright', tone: 'panel', title: 'all the bubbles, no alcohol', text: 'Sparkling tea in a 750 ml bottle, sold one by one.', href: '/drinks/wright', go: 'Explore wright', art: [{ image: 'wright-key-west', s: 1 }] },
+];
+
+const stories = [
+  { href: '/good-to-know/sugar', title: 'how much sugar is in it', text: 'Work it out for any bottle, in teaspoons.', tone: 'aero', image: 'twistea-peach' },
+  { href: '/good-to-know/electrolytes', title: 'what electrolytes do', text: 'Four minerals, and when you need more of them.', tone: 'ink', image: 'lyte-blue-breeze' },
+  { href: '/good-to-know/reading-a-label', title: 'how to read a label', text: 'Five lines that tell you nearly everything.', tone: 'panel', image: 'niaama-1-5l' },
+];
 ---
 
 <Base title={site.name} description="Water, iced teas and smart drinks from The Smart Hydration Company. Smarter hydration, designed for real life, priced with purpose.">
   <section class="hero">
-    <Levels level={0.5} start={[0.1, 0.78, 0.3, 1, 0.52, 0.06, 0.86, 0.38, 0.94, 0.16, 0.66, 0.26]} />
-    <div class="wrap hero-in">
+    <div class="wrap say">
       <h1 class="display">drink smarter</h1>
-      <div class="grid floor">
-        <div class="say">
-          <p class="lead">{site.promise}</p>
-          <p class="acts"><a class="btn" href="/shop">Order a pack</a></p>
-        </div>
-        <ul class="lineup" aria-label="Our drinks">
-          {
-            lineup.map((d, i) => (
-              <li style={`--i:${i}`}>
-                <a href={`/drinks/${d.slug}`} data-channel>
-                  <span class="stand" style={`--s:${d.scale}`}>
-                    <Bottle image={pick(d).image} alt="" eager sizes="(min-width: 1100px) 110px, 12vw" name={`drink-${d.slug}`} />
-                  </span>
-                  <span class="name">{d.name}</span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
+      <p class="lead">{site.promise}</p>
+    </div>
+    <div class="show" role="region" aria-roledescription="carousel" aria-label="What we make" data-show>
+      <div class="slides">
+        {
+          slides.map((s, i) => (
+            <article class:list={['slide', s.tone, i === 0 && 'on']} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`} inert={i !== 0}>
+              <div class="words">
+                <h2 class="xl">{s.title}</h2>
+                <p class="lead">{s.text}</p>
+                <p><a class:list={['btn', s.tone.includes('ink') && 'light']} href={s.href}>{s.go}</a></p>
+              </div>
+              {s.art ? (
+                <div class="art" style={`--n:${s.art.length}`} aria-hidden="true">
+                  {s.art.map((a, k) => (
+                    <span style={`--i:${k}; --s:${a.s}`}><Bottle image={a.image} alt="" eager={i === 0} sizes={s.art.length > 4 ? '(min-width: 960px) 100px, 12vw' : '(min-width: 960px) 190px, 24vw'} /></span>
+                  ))}
+                </div>
+              ) : (
+                <div class="art twelve" aria-hidden="true"><Pack pack={12} cap={first.variants[1].cap} container="bottle" /></div>
+              )}
+            </article>
+          ))
+        }
+      </div>
+      <div class="tabs wrap">
+        <button class="pause" type="button" data-pause><span class="sr-only">Pause the slides</span>
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path class="ii" d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" /><path class="go" d="M4 2v12l10-6z" /></svg>
+        </button>
+        {slides.map((s, i) => <button class="tab" type="button" aria-current={i === 0 ? 'true' : undefined}><span class="bar"><i></i></span><span class="word">{s.tab}</span></button>)}
       </div>
     </div>
   </section>
 
-  <section class="section wrap grid proof">
-    <div class="proof-say">
-      <h2 class="xl">less in the bottle. here's the count.</h2>
-      <p class="lead">Shai is brewed from real tea leaves. A 500 ml bottle has 49 kcal. The same amount of a regular cola has 210.</p>
-      <p><a class="link" href="/drinks/whats-in-it">See what's in every drink</a></p>
-      <p class="small muted">Shai: 49 kcal per 500 ml bottle, our product data. Regular cola: 42 kcal per 100 ml, the figure printed on leading brands in Europe.</p>
+  <section class="section wrap grid intro">
+    <h2 class="lg">We make better-for-you drinks in Morocco, wherever they can be made here, and price them with purpose.</h2>
+    <p><a class="btn" href="/house">Discover the house</a></p>
+  </section>
+
+  <section class="wrap team">
+    <h2 class="xl">say hello to the drinks</h2>
+    <ul class="cards">
+      {
+        lineup.map((d) => (
+          <li>
+            <a href={`/drinks/${d.slug}`}>
+              <span class="stand" style={`--s:${0.35 + d.scale * 0.65}`}><Bottle image={pick(d).image} alt="" sizes="(min-width: 960px) 180px, 34vw" name={`drink-${d.slug}`} /></span>
+              <strong class="md">{d.name}</strong>
+              <span>{d.kind}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="after"><a class="link" href="/drinks/whats-in-it">See what's in every drink</a></p>
+  </section>
+
+  <section class="purpose">
+    <Levels level={0.5} start={[0.1, 0.78, 0.3, 1, 0.52, 0.06, 0.86, 0.38, 0.94, 0.16, 0.66, 0.26]} />
+    <div class="wrap">
+      <h2 class="xl">smarter hydration, the everyday choice in Morocco</h2>
+      <p><a class="btn" href="/house/founder">Read the founder's manifesto</a></p>
     </div>
-    <div class="gauge" role="img" aria-label="Energy in 500 ml: Shai 49 kcal, regular cola 210 kcal">
-      <div class="col"><div class="fill us" style="--v:23.3%"></div><p class="read" style="--v:23.3%"><span class="figure">49</span> kcal</p><p class="who">shai, 500 ml</p></div>
-      <div class="col"><div class="fill them" style="--v:100%"></div><p class="read" style="--v:100%"><span class="figure">210</span> kcal</p><p class="who">regular cola, 500 ml</p></div>
-    </div>
+  </section>
+
+  <section class="section wrap">
+    <h2 class="xl">good to know</h2>
+    <ul class="stories">
+      {
+        stories.map((s) => (
+          <li>
+            <a href={s.href}>
+              <span class:list={['pic', s.tone]}><Bottle image={s.image} alt="" sizes="(min-width: 960px) 300px, 60vw" /></span>
+              <strong class="lg">{s.title}</strong>
+              <span>{s.text}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
   </section>
 
   <section class="packs aero" data-packs>
@@ -84,22 +145,9 @@ const first = shopDrinks.find((d) => d.slug === 'shai')!;
     </div>
   </section>
 
-  <section class="house grid flush">
-    <div class="house-drop aero"><img src="/brand/droplet-white.webp" width="507" height="600" alt="" loading="lazy" /></div>
-    <div class="house-say panel">
-      <h2 class="xl">made here. made better.</h2>
-      <p class="lead">You pay for quality, identity, and the consideration that went into making it fit your life. You do not pay for the mountain on the label or the port the bottle came through.</p>
-      <p><a class="link" href="/house/founder">Read the founder's manifesto</a></p>
-    </div>
-  </section>
-
-  <section class="section wrap know">
-    <h2 class="lg">good to know</h2>
-    <ul class="reads">
-      <li><a href="/good-to-know/sugar"><span class="xl">how much sugar is in it</span><span class="muted">Work it out for any bottle, in teaspoons.</span></a></li>
-      <li><a href="/good-to-know/electrolytes"><span class="xl">what electrolytes do</span><span class="muted">Four minerals, and when you need more of them.</span></a></li>
-      <li><a href="/good-to-know/reading-a-label"><span class="xl">how to read a label</span><span class="muted">Five lines that tell you nearly everything.</span></a></li>
-    </ul>
+  <section class="join">
+    <a class="panel" href="/careers"><h2 class="xl">work with us</h2><p class="lead">We look for people who solve things here instead of copying what is done elsewhere.</p><span class="link">See careers</span></a>
+    <a class="ink on-ink" href="/trade"><h2 class="xl">stock our drinks</h2><p class="lead">For shops, cafés, restaurants, hotels, gyms and offices. The full range on one account.</p><span class="link">Go to trade</span></a>
   </section>
 </Base>
 
@@ -111,24 +159,59 @@ const first = shopDrinks.find((d) => d.slug === 'shai')!;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const gauge = document.querySelector<HTMLElement>('.gauge')!;
-  if (!reduced) {
-    gauge.classList.add('empty');
-    new IntersectionObserver(
-      ([e], o) => {
-        if (!e.isIntersecting) return;
-        gauge.classList.remove('empty');
-        o.disconnect();
-      },
-      { threshold: 0.45 },
-    ).observe(gauge);
+  /* Slides. The bar under each word fills like a glass; when it is full, the next slide rises. */
+  const root = document.querySelector<HTMLElement>('[data-show]')!;
+  const slides = [...root.querySelectorAll<HTMLElement>('.slide')];
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>('button.tab')];
+  const pause = root.querySelector<HTMLButtonElement>('[data-pause]')!;
+  const stage = root.querySelector<HTMLElement>('.slides')!;
+  let at = 0;
+  const go = (to: number) => {
+    to = (to + slides.length) % slides.length;
+    if (to === at) return;
+    slides.forEach((s, i) => {
+      s.classList.toggle('was', i === at);
+      s.classList.toggle('on', i === to);
+      s.inert = i !== to;
+      if (i === to) tabs[i].setAttribute('aria-current', 'true');
+      else tabs[i].removeAttribute('aria-current');
+    });
+    at = to;
+  };
+  const stop = (still: boolean) => {
+    root.classList.toggle('still', still);
+    pause.firstElementChild!.textContent = still ? 'Play the slides' : 'Pause the slides';
+    stage.setAttribute('aria-live', still ? 'polite' : 'off');
+  };
+  if (reduced) {
+    pause.hidden = true;
+    stop(true);
   }
+  pause.addEventListener('click', () => stop(!root.classList.contains('still')));
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => {
+      stop(true);
+      go(i);
+    });
+    t.addEventListener('animationend', () => go(i + 1));
+  });
+  let x = 0;
+  let y = 0;
+  stage.addEventListener('touchstart', (e) => ([x, y] = [e.touches[0].clientX, e.touches[0].clientY]), { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - x;
+    const dy = e.changedTouches[0].clientY - y;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    stop(true);
+    go(at + (dx < 0 ? 1 : -1));
+  });
+  new IntersectionObserver(([e]) => root.classList.toggle('away', !e.isIntersecting), { threshold: 0.2 }).observe(root);
 
   const packs = document.querySelector<HTMLElement>('[data-packs]')!;
   const [dozen, single] = packs.querySelectorAll<SVGElement>('.pack');
   const price = packs.querySelector<HTMLElement>('p [data-price]')!;
   const label = packs.querySelector<HTMLElement>('p [data-label]')!;
-  const go = packs.querySelector<HTMLAnchorElement>('[data-go]')!;
+  const buy = packs.querySelector<HTMLAnchorElement>('[data-go]')!;
 
   const drop = (el: SVGElement) => {
     if (reduced) return;
@@ -146,8 +229,8 @@ const first = shopDrinks.find((d) => d.slug === 'shai')!;
     el.dataset.container = d.container;
     price.textContent = money(Number(d.price));
     label.textContent = d.label!;
-    go.textContent = `Choose your ${d.name}`;
-    go.href = url(`drinks/${packs.querySelector<HTMLInputElement>('input:checked')!.value}/`);
+    buy.textContent = `Choose your ${d.name}`;
+    buy.href = url(`drinks/${packs.querySelector<HTMLInputElement>('input:checked')!.value}/`);
     drop(el);
   };
   packs.addEventListener('change', show);
@@ -166,65 +249,94 @@ const first = shopDrinks.find((d) => d.slug === 'shai')!;
 </script>
 
 <style>
-  .hero { position: relative; overflow: hidden; border-top: 1px solid var(--panel); }
-  .hero-in { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: clamp(600px, calc(100svh - 81px), 960px); padding-top: clamp(24px, 3.4vw, 56px); }
-  .display { margin-left: -0.05em; pointer-events: none; font-size: 14.6vw; white-space: nowrap; }
-  .floor { align-items: end; row-gap: 32px; }
-  .say { padding-bottom: 8px; }
-  .say .lead { max-width: 20em; font-weight: 500; }
-  .acts { margin-top: 24px; }
-  .lineup { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); margin: 0 calc(var(--margin) * -1); padding: 0; height: 42svh; min-height: 250px; max-height: 470px; }
-  .lineup li { display: grid; }
-  .lineup a { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-height: 0; text-decoration: none; }
-  .stand { flex: 1; min-height: 0; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
-  .stand :global(.bottle) { height: calc(var(--s) * 100%); width: auto; max-width: 86%; object-fit: contain; object-position: bottom; transition: transform 0.5s var(--settle); }
-  .lineup a:hover :global(.bottle), .lineup a:focus-visible :global(.bottle) { transform: translateY(-14px); }
-  .lineup a:focus-visible { outline-offset: -6px; }
-  .name { display: none; }
-  .lineup { padding-bottom: 20px; }
-
+  .hero { display: flex; flex-direction: column; min-height: clamp(620px, calc(100svh - 80px), 980px); }
+  .say { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 40px; padding-block: clamp(12px, 1.6vw, 28px) clamp(20px, 2.4vw, 36px); }
+  .say .display { font-size: clamp(3.25rem, 9.4vw, 10.5rem); margin-left: -0.04em; white-space: nowrap; }
+  .say .lead { max-width: 17em; font-weight: 500; padding-bottom: 0.4em; }
+  .show { flex: 1; display: flex; flex-direction: column; }
+  .slides { flex: 1; display: grid; overflow: hidden; touch-action: pan-y; }
+  .slide { grid-area: 1 / 1; display: grid; gap: 24px; padding: 36px var(--margin) 0; visibility: hidden; clip-path: inset(100% 0 0); }
+  .slide.was { visibility: visible; clip-path: inset(0); }
+  .slide.on { z-index: 2; visibility: visible; clip-path: inset(0); transition: clip-path 0.95s var(--settle); }
+  .words > * + * { margin-top: 1.25rem; }
+  .words .xl { font-size: clamp(2.5rem, 5.2vw, 5.25rem); }
+  .art { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: 100%; align-items: end; height: clamp(230px, 34svh, 330px); min-width: 0; }
+  .art span { display: flex; align-items: flex-end; justify-content: center; height: 100%; min-width: 0; }
+  .art :global(.bottle) { height: calc(var(--s) * 100%); width: auto; max-width: 92%; object-fit: contain; object-position: bottom; }
+  .art.twelve { display: grid; grid-template-columns: 1fr; place-items: center; padding-bottom: 28px; }
+  .twelve :global(.pack) { width: auto; height: 100%; max-width: 100%; }
   @media (prefers-reduced-motion: no-preference) {
-    .lineup li { animation: rise 1.1s var(--settle) calc(0.35s + var(--i) * 70ms) backwards; }
+    .slide.on .art span { animation: rise 1s var(--settle) calc(0.2s + var(--i) * 70ms) backwards; }
     @keyframes rise { from { transform: translateY(105%); } }
+    .slide.on .twelve :global(.cap) { animation: set 0.5s var(--settle) calc(0.35s + var(--i) * 45ms) backwards; }
+    @keyframes set { from { transform: translateY(-46px) scale(1.12); opacity: 0; } }
   }
-
-  @media (max-width: 1099px) {
-    .hero :global(.levels) { --channels: 8 !important; }
-  }
+  .tabs { display: flex; align-items: stretch; gap: clamp(8px, 1.6vw, 24px); padding-block: 6px; }
+  .tabs button { border: 0; background: none; padding: 0; }
+  .pause { display: grid; place-items: center; width: 44px; margin-left: -14px; }
+  .pause .go, .still .pause .ii { display: none; }
+  .still .pause .go { display: inline; }
+  .tab { flex: 1; display: grid; gap: 8px; align-content: center; min-height: 52px; text-align: left; font-weight: 700; }
+  .bar { display: block; height: 6px; border-radius: 3px; background: var(--panel); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: left; }
+  .tab:hover .bar { background: var(--aero); }
+  .tab[aria-current] i { transform: none; animation: pour 7s linear; }
+  .still .tab[aria-current] i { animation: none; }
+  .away .tab[aria-current] i, .slides:hover + .tabs i, .show:has(:focus-visible) i { animation-play-state: paused; }
+  @keyframes pour { from { transform: scaleX(0); } }
   @media (max-width: 719px) {
-    .display { font-size: 25vw; white-space: normal; }
-    .hero-in { min-height: calc(100svh - 73px); }
+    .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .say .display { font-size: 14.4vw; }
+    .hero { min-height: calc(100svh - 72px); }
+    .slide { padding-top: 28px; gap: 16px; }
+    .words > * + * { margin-top: 0.875rem; }
+    .words .lead { font-size: 1.0625rem; }
+    .words .xl { font-size: 2.375rem; }
+    .art { height: clamp(200px, 31svh, 330px); }
   }
-  @media (min-width: 720px) {
-    .name { display: block; height: 3.2em; margin-top: 14px; font-weight: 700; font-size: 0.9375rem; line-height: 1.2; letter-spacing: -0.01em; text-align: center; padding-inline: 4px; }
-    .lineup { padding-bottom: 8px; }
-  }
-  @media (min-width: 1100px) {
-    /* The channels run edge to edge in twelfths, and each drink stands in its own. */
-    .floor { display: block; position: relative; margin-inline: calc(var(--margin) * -1); }
-    .say { position: absolute; left: var(--margin); bottom: 48px; width: calc(33.33vw - var(--margin) - 24px); padding: 0; }
-    .lineup { margin: 0 0 0 33.3333%; height: 56svh; max-height: 560px; }
+  @media (min-width: 960px) {
+    .slide { grid-template-columns: 5fr 7fr; gap: 48px; padding-top: 0; align-items: stretch; }
+    .words { align-self: center; padding-block: 48px; }
+    .art { height: auto; min-height: 380px; padding-top: 36px; }
+    .art span { min-height: 0; position: relative; }
+    .art :global(.bottle) { position: absolute; bottom: 0; max-height: 100%; }
+    .art.twelve { padding-block: 48px; }
+    .twelve :global(.pack) { width: 100%; height: auto; max-width: 620px; }
   }
 
-  .proof { align-items: end; row-gap: 56px; }
-  .proof-say > * + * { margin-top: 1.5rem; }
-  .proof-say .small { max-width: 34em; }
-  .gauge { display: grid; grid-template-columns: 1fr 1fr; }
-  .col { position: relative; height: clamp(380px, 46vw, 560px); padding-bottom: 48px; }
-  .col::before { content: ''; position: absolute; inset: 0 0 48px; background: var(--canvas); border-bottom: 3px solid var(--ink); }
-  .fill { position: absolute; inset: 0 0 48px; background: var(--aero); transform-origin: bottom; height: calc((100% - 48px) * 1); clip-path: inset(calc(100% - var(--v)) 0 0); transition: clip-path 1.5s var(--settle); }
-  .them { background: var(--panel); }
-  .read { position: absolute; left: 20px; font-weight: 700; }
-  .read { bottom: auto; top: calc((100% - 48px) - (100% - 48px) * 0.233 - 1.1 * clamp(4.5rem, 9vw, 8rem)); transition: opacity 0.5s 0.8s; }
-  .col:last-child .read { top: 20px; }
-  .read .figure { display: inline-block; font-size: clamp(4.5rem, 9vw, 8rem); }
-  .who { position: absolute; bottom: 8px; left: 0; font-weight: 700; }
-  .empty .fill { clip-path: inset(100% 0 0); }
-  .empty .read { opacity: 0; }
+  .intro { align-items: end; row-gap: 32px; }
   @media (min-width: 960px) {
-    .proof-say { grid-column: span 6; }
-    .gauge { grid-column: 8 / -1; }
+    .intro h2 { grid-column: span 8; }
+    .intro p { grid-column: 10 / -1; justify-self: end; }
   }
+
+  .team { padding-bottom: clamp(64px, 9vw, 136px); }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); margin: 40px 0 0; padding: 0; list-style: none; }
+  .cards a { display: flex; flex-direction: column; height: 100%; padding: 24px 16px 20px; text-decoration: none; border-radius: var(--round); background: linear-gradient(var(--aero), var(--aero)) bottom / 100% 0 no-repeat var(--panel); transition: background-size 0.6s var(--settle); }
+  .cards a:hover, .cards a:focus-visible { background-size: 100% 100%; }
+  .cards strong { font-family: var(--title); font-weight: 600; margin-top: 20px; line-height: 1.15; }
+  .stand { display: flex; align-items: flex-end; justify-content: center; height: clamp(190px, 25vw, 340px); }
+  .stand :global(.bottle) { height: calc(var(--s) * 100%); width: auto; max-width: 90%; object-fit: contain; object-position: bottom; transition: transform 0.6s var(--settle); }
+  .cards a:hover .stand :global(.bottle) { transform: translateY(-12px) rotate(-3deg); }
+  .after { margin-top: 32px; }
+  @media (min-width: 960px) {
+    .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .cards a { padding: 32px 24px 24px; }
+  }
+
+  .purpose { position: relative; border-top: 1px solid var(--panel); }
+  .purpose .wrap { position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 48px; min-height: clamp(480px, 78svh, 760px); padding-block: clamp(48px, 6vw, 88px); }
+  .purpose h2 { max-width: 12em; }
+  @media (max-width: 1099px) { .purpose :global(.levels) { --channels: 8 !important; } }
+
+  .stories { display: grid; gap: 48px var(--gutter); margin: 40px 0 0; padding: 0; list-style: none; }
+  .stories a { display: grid; gap: 12px; text-decoration: none; }
+  .stories a:hover strong, .cards a:focus-visible strong { text-decoration: underline; text-decoration-thickness: 3px; }
+  .pic { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--round); margin-bottom: 8px; }
+  /* Close enough to read the label. */
+  .pic :global(.bottle) { width: 62%; height: auto; margin: -22% auto 0; transition: transform 0.9s var(--settle); }
+  .stories a:hover .pic :global(.bottle) { transform: translateY(-6%); }
+  @media (min-width: 960px) { .stories { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
   .packs { overflow: hidden; }
   .packs .grid { align-items: center; row-gap: 48px; padding-block: clamp(56px, 7vw, 112px); }
@@ -244,20 +356,9 @@ const first = shopDrinks.find((d) => d.slug === 'shai')!;
     .packs-say { grid-column: 8 / -1; }
   }
 
-  .flush { column-gap: 0; }
-  .house-drop { display: grid; place-items: center; min-height: 340px; }
-  .house-drop img { height: 200px; width: auto; }
-  .house-say { padding: clamp(48px, 8vw, 128px) var(--margin); }
-  .house-say > * + * { margin-top: 1.75rem; }
-  @media (min-width: 960px) {
-    .house-drop { grid-column: span 4; }
-    .house-say { grid-column: span 8; }
-    .house-drop img { height: 300px; }
-  }
-
-  .reads { margin: 32px 0 0; padding: 0; list-style: none; border-top: 3px solid var(--ink); }
-  .reads li { border-bottom: 1px solid var(--line); }
-  .reads a { display: grid; gap: 8px; padding: 28px 0; text-decoration: none; background: linear-gradient(var(--aero), var(--aero)) bottom / 100% 0 no-repeat; transition: background-size 0.5s var(--settle), padding 0.5s var(--settle); }
-  .reads a:hover, .reads a:focus-visible { background-size: 100% 100%; padding-inline: 24px; }
-  .reads a:hover .muted, .reads a:focus-visible .muted { color: var(--ink); }
+  .join { display: grid; }
+  .join a { display: flex; flex-direction: column; gap: 1.5rem; padding: clamp(48px, 7vw, 112px) var(--margin); text-decoration: none; }
+  .join .link { margin-top: auto; text-decoration: underline; }
+  .join a:hover .link { text-decoration-thickness: 3px; }
+  @media (min-width: 960px) { .join { grid-template-columns: 1fr 1fr; } }
 </style>

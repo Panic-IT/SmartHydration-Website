@@ -1,15 +1,43 @@
 ---
-const nav = [
+import Bottle from './Bottle.astro';
+import { groups, inGroup } from '../data/drinks';
+
+interface Item {
+  href: string;
+  label: string;
+  /** Shown in the drop-down, first one leading to the section's own page. */
+  links?: [href: string, label: string, note: string][];
+}
+const nav: Item[] = [
   { href: '/drinks', label: 'our drinks' },
   { href: '/shop', label: 'shop' },
-  { href: '/good-to-know', label: 'good to know' },
-  { href: '/house', label: 'the house' },
+  {
+    href: '/good-to-know',
+    label: 'good to know',
+    links: [
+      ['/good-to-know', 'All reading', 'Plain answers about what you drink.'],
+      ['/good-to-know/sugar', 'How much sugar is in it', 'Work it out for any bottle, in teaspoons.'],
+      ['/good-to-know/electrolytes', 'What electrolytes do', 'Four minerals, and when you need more.'],
+      ['/good-to-know/reading-a-label', 'How to read a label', 'Five lines that tell you nearly everything.'],
+    ],
+  },
+  {
+    href: '/house',
+    label: 'the house',
+    links: [
+      ['/house', 'Who we are', 'One standard for all our drinks.'],
+      ['/house/founder', "The founder's manifesto", 'Why the house exists.'],
+      ['/careers', 'Careers', 'What we look for in people.'],
+      ['/press', 'Press', 'Logos, pictures and facts.'],
+    ],
+  },
   { href: '/trade', label: 'for trade' },
 ];
 const here = Astro.url.pathname.replace(/\/$/, '') || '/';
 const inBasket = ['/shop/basket', '/shop/checkout'].includes(here);
 const current = (href: string) =>
   here === href ? 'page' : here.startsWith(href + '/') && !inBasket ? 'true' : undefined;
+const within = (n: Item) => !!current(n.href) || !!n.links?.some(([href]) => here === href);
 ---
 
 <header class="wrap">
@@ -18,7 +46,48 @@ const current = (href: string) =>
   </a>
   <nav id="menu" aria-label="Main">
     <ul class="links">
-      {nav.map((n) => <li><a href={n.href} aria-current={current(n.href)}>{n.label}</a></li>)}
+      {
+        nav.map((n, i) => {
+          const drinks = n.href === '/drinks';
+          if (!drinks && !n.links) return <li><a class="top" href={n.href} aria-current={current(n.href)}>{n.label}</a></li>;
+          return (
+            <li class="has">
+              <button class:list={['top', within(n) && 'in']} type="button" aria-expanded="false" aria-controls={`sub-${i}`}>
+                {n.label}
+                <svg viewBox="0 0 12 8" width="12" height="8" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m1 1 5 5 5-5" /></svg>
+              </button>
+              <div class="sub" id={`sub-${i}`}>
+                {drinks ? (
+                  <div class="range">
+                    {groups.map((g) => (
+                      <div style={`--n:${inGroup(g.id).length}`}>
+                        <p><a href={`/drinks#${g.id}`}>{g.name}</a></p>
+                        <ul>
+                          {inGroup(g.id).map((d) => (
+                            <li>
+                              <a href={`/drinks/${d.slug}`} aria-current={current(`/drinks/${d.slug}`)}>
+                                <span class="thumb"><Bottle image={d.variants[0].image} alt="" sizes="80px" /></span>
+                                {d.name}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                    <p class="more"><a href="/drinks">See all our drinks</a><a href="/drinks/whats-in-it">Compare what's in them</a></p>
+                  </div>
+                ) : (
+                  <ul class="pages">
+                    {n.links!.map(([href, label, note]) => (
+                      <li><a href={href} aria-current={here === href ? 'page' : undefined}><strong>{label}</strong><span>{note}</span></a></li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          );
+        })
+      }
     </ul>
   </nav>
   <a class="basket" href="/shop/basket" aria-current={inBasket ? 'page' : undefined}>
@@ -31,20 +100,67 @@ const current = (href: string) =>
 <script>
   const header = document.querySelector('header')!;
   const toggle = header.querySelector<HTMLButtonElement>('.toggle')!;
+  const wide = matchMedia('(min-width: 960px)');
+  const items = [...header.querySelectorAll<HTMLElement>('.has')];
+  const button = (li: HTMLElement) => li.querySelector<HTMLButtonElement>('.top')!;
+
+  /** Open one drop-down and close the others. Pass nothing to close them all. */
+  const drop = (open?: HTMLElement) => {
+    for (const li of items) {
+      li.classList.toggle('show', li === open);
+      button(li).setAttribute('aria-expanded', String(li === open));
+    }
+  };
+  let byHover = false;
+  let leaving = 0;
+  for (const li of items) {
+    button(li).addEventListener('click', () => {
+      // A mouse has already opened it on the way in, so the first click must not close it.
+      if (li.classList.contains('show') && !byHover) drop();
+      else drop(li);
+      byHover = false;
+    });
+    li.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse' || !wide.matches) return;
+      clearTimeout(leaving);
+      if (li.classList.contains('show')) return;
+      byHover = true;
+      drop(li);
+    });
+    li.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse' || !wide.matches) return;
+      leaving = window.setTimeout(drop, 180);
+    });
+    li.addEventListener('focusout', (e) => {
+      if (wide.matches && e.relatedTarget && !li.contains(e.relatedTarget as Node)) drop();
+    });
+    li.querySelectorAll('.sub a').forEach((a) => a.addEventListener('click', () => set(false)));
+  }
+  document.addEventListener('click', (e) => {
+    if (wide.matches && !(e.target as Element).closest('.has')) drop();
+  });
+
   const set = (open: boolean) => {
     header.classList.toggle('open', open);
     toggle.setAttribute('aria-expanded', String(open));
     toggle.textContent = open ? 'close' : 'menu';
     document.documentElement.style.overflow = open ? 'hidden' : '';
+    drop();
   };
   toggle.addEventListener('click', () => set(!header.classList.contains('open')));
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && header.classList.contains('open')) {
+    if (e.key !== 'Escape') return;
+    const shown = items.find((li) => li.classList.contains('show'));
+    if (shown) {
+      const inside = shown.contains(document.activeElement);
+      drop();
+      if (inside) button(shown).focus();
+    } else if (header.classList.contains('open')) {
       set(false);
       toggle.focus();
     }
   });
-  matchMedia('(min-width: 960px)').addEventListener('change', () => set(false));
+  wide.addEventListener('change', () => set(false));
   addEventListener('pageshow', () => set(false));
 
   const badge = header.querySelector<HTMLElement>('.basket')!;
@@ -69,11 +185,14 @@ const current = (href: string) =>
   }
   .signature { margin-right: auto; }
   .signature img { width: 176px; height: auto; position: relative; z-index: 2; }
-  .links { display: flex; gap: clamp(20px, 2.4vw, 36px); margin: 0; padding: 0; list-style: none; }
-  .links a, .basket, .toggle { font-weight: 700; letter-spacing: -0.015em; text-decoration: none; }
-  .links a { display: block; padding-block: 12px; box-shadow: inset 0 0 0 var(--aero); transition: box-shadow 0.3s var(--settle); }
-  .links a:hover { box-shadow: inset 0 -4px 0 var(--aero); }
-  .links a[aria-current] { box-shadow: inset 0 -4px 0 var(--ink); }
+  ul { margin: 0; padding: 0; list-style: none; }
+  .links { display: flex; gap: clamp(20px, 2.4vw, 36px); }
+  .top, .basket, .toggle { font-weight: 700; letter-spacing: -0.015em; text-decoration: none; }
+  .top { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 0; border: 0; background: none; box-shadow: inset 0 0 0 var(--aero); transition: box-shadow 0.3s var(--settle); }
+  .top svg { transition: transform 0.3s var(--settle); }
+  .show > .top svg { transform: rotate(180deg); }
+  .top:hover, .show > .top { box-shadow: inset 0 -4px 0 var(--aero); }
+  .top[aria-current], .top.in { box-shadow: inset 0 -4px 0 var(--ink); }
   .basket { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
   .basket:hover { text-decoration: underline; }
   .n { display: grid; place-items: center; min-width: 30px; height: 30px; padding-inline: 8px; border-radius: 15px; background: var(--aero); font-size: 1.0625rem; letter-spacing: 0; }
@@ -83,6 +202,37 @@ const current = (href: string) =>
     to { background: linear-gradient(var(--aero), var(--aero)) bottom / 100% 100% no-repeat var(--panel); }
   }
   .toggle { display: none; min-height: 44px; padding: 0; border: 0; background: none; }
+  .sub a { text-decoration: none; }
+
+  @media (min-width: 960px) {
+    .sub {
+      position: absolute;
+      inset: 100% 0 auto;
+      padding: 32px var(--margin) 40px;
+      background: var(--panel);
+      clip-path: inset(0 0 100%);
+      visibility: hidden;
+      transition: clip-path 0.4s var(--settle), visibility 0s 0.4s;
+    }
+    /* Bridges the gap between the word and its panel, so the mouse can cross it. */
+    .show > .top::after { content: ''; position: absolute; top: 60px; height: 24px; width: 140px; margin-left: -20px; }
+    .show > .sub { clip-path: inset(0); visibility: visible; transition: clip-path 0.4s var(--settle); }
+    .range { display: grid; grid-template-columns: 1fr 4fr 2fr; gap: 24px 40px; }
+    .range > div:nth-child(1) { min-width: 120px; }
+    .range p { font-weight: 700; }
+    .range > div > p { padding-bottom: 10px; margin-bottom: 16px; border-bottom: 1.5px solid var(--ink); }
+    .range ul { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px; }
+    .range li a { display: grid; gap: 12px; justify-items: center; text-align: center; line-height: 1.2; padding: 12px 4px; border-radius: var(--round); background: linear-gradient(var(--aero), var(--aero)) bottom / 100% 0 no-repeat; transition: background-size 0.4s var(--settle); }
+    .range li a:hover, .range li a:focus-visible { background-size: 100% 100%; }
+    .thumb { display: grid; place-items: center; height: 120px; }
+    .thumb :global(.bottle) { height: 120px; width: 72px; object-fit: contain; }
+    .more { grid-column: 1 / -1; display: flex; gap: 32px; }
+    .range p a:hover { text-decoration: underline; }
+    .pages { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gutter); }
+    .pages a { display: grid; gap: 8px; align-content: start; height: 100%; padding: 20px; margin-inline: -20px 0; border-radius: var(--round); background: linear-gradient(var(--aero), var(--aero)) bottom / 100% 0 no-repeat; transition: background-size 0.4s var(--settle); }
+    .pages a:hover, .pages a:focus-visible { background-size: 100% 100%; }
+    .pages strong { font-family: var(--title); font-size: 1.375rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; }
+  }
 
   @media (max-width: 959px) {
     header { height: 72px; gap: 20px; }
@@ -101,7 +251,16 @@ const current = (href: string) =>
     }
     .open nav { clip-path: inset(0); visibility: visible; transition: clip-path 0.55s var(--settle); }
     .links { display: grid; gap: 4px; }
-    .links a, .links a:hover, .links a[aria-current] { font-family: var(--title); font-size: 2.5rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; padding-block: 8px; box-shadow: none; }
-    .links a[aria-current] { text-decoration: underline; text-decoration-thickness: 4px; }
+    .top, .top:hover, .show > .top, .top[aria-current], .top.in { width: 100%; justify-content: space-between; font-family: var(--title); font-size: 2.25rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; padding-block: 8px; box-shadow: none; text-align: left; }
+    .top[aria-current], .top.in { text-decoration: underline; text-decoration-thickness: 4px; }
+    .top svg { width: 20px; height: 13px; }
+    .sub { display: none; padding: 4px 0 20px; }
+    .show > .sub { display: block; }
+    .thumb, .pages span { display: none; }
+    .sub a { display: block; padding-block: 9px; font-size: 1.1875rem; font-weight: 500; }
+    .sub strong { font-weight: 500; }
+    .range > div > p { display: none; }
+    .sub a[aria-current] { text-decoration: underline; }
+    .more a { font-weight: 700; }
   }
 </style>
